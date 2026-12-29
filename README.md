@@ -1,4 +1,6 @@
-# Padel Scorekeeper
+<p align="center"><img src="assets/40all-logo.png" alt="40ALL: Four players. One score." width="420"></p>
+
+# 40ALL · Padel Scorekeeper
 
 A single-page padel scorekeeper that works offline in any modern browser. No install, no account, no build step.
 
@@ -20,6 +22,8 @@ Everything is saved in the browser on the device (`localStorage`); nothing is se
 
 Open `index.html` in a browser. That's it.
 
+On a phone, open the live site and use **Add to Home Screen** to get the 40ALL icon.
+
 ## Deploy
 
 The repository is ready for Netlify: `netlify.toml` publishes the repository root with no build command. Every push to the main branch redeploys the site.
@@ -29,5 +33,7 @@ The repository is ready for Netlify: `netlify.toml` publishes the repository roo
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole app (HTML, CSS and JavaScript in one file) |
-| `favicon.svg` | Browser tab icon |
+| `manifest.webmanifest` | Lets phones install the app to the home screen as **40ALL** |
+| `apple-touch-icon.png`, `icon-*.png` | Home-screen and app icons |
+| `assets/` | Logo and ball artwork |
 | `netlify.toml` | Netlify settings |
