@@ -1,0 +1,9 @@
+# Plain static site: no build step, publish the repository root.
+[build]
+  publish = "."
+
+# Always fetch the latest app after each deploy.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

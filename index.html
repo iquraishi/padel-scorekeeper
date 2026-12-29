@@ -1,0 +1,1094 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Padel Scorekeeper</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#101419"><meta name="description" content="Offline padel scorekeeper: points, games, sets, tie-breaks, golden point and serve tracking.">
+<style>
+*{box-sizing:border-box}
+/* Colour themes: Classic (default) and Electric Pop */
+:root{--ca:#78e7ce;--cb:#ffc078;--ca-bg:#183b36;--cb-bg:#42301d;--primary:#78e7ce;--primary-text:#0e2420}
+body[data-theme=pop]{--ca:#c6ff00;--cb:#ff3d8b;--ca-bg:rgba(198,255,0,.10);--cb-bg:rgba(255,61,139,.12);--primary:#c6ff00;--primary-text:#172000}
+body[data-theme=pop] .team.a{border:2px solid var(--ca)}
+body[data-theme=pop] .team.b{border:2px solid var(--cb)}
+body[data-theme=pop] .ea{background:rgba(198,255,0,.12)}
+body[data-theme=pop] .eb{background:rgba(255,61,139,.14)}
+body[data-theme=pop] .tbBall circle{fill:#fff}
+body[data-theme=pop] .tbBall path{stroke:#9fbf2a}
+body{margin:0;background:#101419;color:#f4f6f8;font:16px system-ui;display:flex;justify-content:center}
+main{width:min(100%,560px);padding:20px 16px 24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:22px;margin:0;letter-spacing:.04em}
+.hright{display:flex;align-items:center;gap:12px}
+small{color:#aab4c0}
+button,select{font:inherit;color:inherit;border:0;border-radius:16px;background:#252d36;padding:16px;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.icon{width:48px;height:48px;padding:0;border-radius:14px;display:grid;place-items:center}
+.icon svg{width:24px;height:24px}
+
+/* Team buttons */
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0 12px}
+.team{position:relative;transition:background .3s,color .3s;overflow:hidden;width:100%;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
+.a{background:var(--ca-bg);color:var(--ca)}.b{background:var(--cb-bg);color:var(--cb)}
+.tname{font-weight:650;letter-spacing:.06em}
+.score{display:inline-block;will-change:transform;font-size:clamp(52px,14vw,88px);font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+.sets{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;opacity:.9}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.pip.on{background:currentColor}
+.hint{font-size:12px;letter-spacing:.06em;opacity:.75}
+
+/* Games panel */
+.games{background:#202831;border-radius:16px;padding:14px 16px 16px;transition:box-shadow .5s}
+/* Tie-break: soft ball-yellow glow around the games panel while it lasts */
+.games.tb{box-shadow:0 0 0 2px rgba(227,245,59,.45),0 0 24px rgba(227,245,59,.16)}
+/* Golden point won: card turns gold, a shine sweeps across */
+.team.golden{animation:goldEdge 1.3s ease-out}
+@keyframes goldEdge{0%,100%{box-shadow:inset 0 0 0 0 rgba(247,215,116,0)}25%{box-shadow:inset 0 0 0 2px rgba(247,215,116,.85),inset 0 0 28px rgba(247,215,116,.18)}}
+.team.golden::after{content:'';position:absolute;inset:-30% -60%;background:linear-gradient(105deg,transparent 40%,rgba(247,215,116,.0) 42%,rgba(247,215,116,.38) 48%,rgba(255,248,220,.6) 50%,rgba(247,215,116,.38) 52%,transparent 58%);transform:translateX(-70%);animation:shine 1s .1s ease-in-out forwards;pointer-events:none;mix-blend-mode:screen}
+@keyframes shine{to{transform:translateX(70%)}}
+.team.golden .hint{visibility:hidden}
+.editBtn{transition:opacity .2s}.goldWrap .editBtn{opacity:0;pointer-events:none}
+.goldTag{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.1em;font-weight:700;color:#f7d774;white-space:nowrap;z-index:1;text-shadow:0 0 10px rgba(247,215,116,.5)}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#summaryBox .dialog{position:relative;z-index:1}
+.grow{display:flex;justify-content:space-between;align-items:baseline}
+.gside{display:flex;align-items:center;gap:8px;min-width:64px}.gside.right{justify-content:flex-end}
+.tbBall{width:18px;height:18px;opacity:0;transform:scale(.3);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tbBall.on{opacity:1;transform:scale(1)}
+.gnum{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;min-width:2ch}
+.gnum.ga{color:var(--ca)}.gnum.gb{color:var(--cb);text-align:right}
+.glabel{color:#aab4c0;font-size:12px;letter-spacing:.08em;text-align:center}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.half{display:flex;gap:3px}.half.left{flex-direction:row-reverse}
+.seg{flex:1;height:10px;border-radius:3px;background:#2e3843;transition:background .2s}
+.left .seg.on{background:var(--ca)}.right .seg.on{background:var(--cb)}
+
+#status{text-align:center;min-height:24px;color:#dce3eb;margin:12px auto;width:fit-content;max-width:100%;padding:4px 16px;border-radius:999px;transition:color .3s}
+#status.gold{color:#f5c542;font-weight:600}
+#status.deuce{font-weight:600}
+.left .seg{transform-origin:right center}.right .seg{transform-origin:left center}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+
+/* Set scores list */
+details{background:#202831;border-radius:14px;margin:12px 0}
+summary{cursor:pointer;padding:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;border-radius:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'▾';color:#aab4c0;transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+summary span{color:#aab4c0;font-size:14px;margin-left:auto;margin-right:10px}
+.setlist{list-style:none;margin:0;padding:0 16px}
+.setlist li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #2c3540}
+.setlist .live{color:#aab4c0}
+.num{font-weight:650;font-variant-numeric:tabular-nums}
+.tbs{color:#aab4c0;font-weight:400;font-size:14px}
+.empty{color:#aab4c0;padding:0 16px 4px;margin:0}
+.copyBtn{width:calc(100% - 32px);margin:12px 16px 16px}
+footer{text-align:center;color:#aab4c0;font-size:12px;margin-top:20px;line-height:1.5}
+
+/* Popups */
+.overlay{position:fixed;inset:0;background:rgba(5,8,12,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay[hidden]{display:none}
+#confirmBox{z-index:20}
+.dialog{width:min(100%,420px);max-height:calc(100vh - 32px);overflow:auto;background:#1a2129;border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dialog h2{margin:0 0 8px;font-size:20px}
+.dialog p{margin:0 0 20px;color:#c3ccd6;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.danger{background:#b3261e;color:#fff}
+.dialog:focus{outline:none}
+.primary{background:var(--primary);color:var(--primary-text);font-weight:650}
+label{display:block;color:#aab4c0;font-size:14px;margin-bottom:14px}
+select{width:100%;margin-top:8px}
+.custom{background:#141a21;border-radius:14px;padding:14px;margin:-4px 0 14px}.custom label{margin:12px 0 0}
+.stepper{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#dce3eb;font-size:15px}
+.stepper small{display:block;font-size:12px;margin-top:2px}
+.sctl{display:flex;align-items:center;gap:6px}.sctl button{width:44px;height:44px;padding:0;font-size:22px;border-radius:12px}
+.sctl output{min-width:2.2ch;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.rulesBox{background:#141a21;margin:4px 0 18px}.rulesBox summary{padding:14px;font-size:15px}.rulesBox .rules{margin:0;padding:0 14px 8px}
+.teamWrap{position:relative;display:grid;min-width:0}
+.editBtn{position:absolute;bottom:8px;right:8px;width:40px;height:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.22)}
+.editBtn svg{width:18px;height:18px}
+.ea{color:var(--ca)}.eb{color:var(--cb)}
+.tname{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px;font-size:15px}
+.players{font-size:12px;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;margin-top:-6px;min-height:15px}
+input[type=text]{font:inherit;color:inherit;width:100%;margin-top:8px;border:0;border-radius:14px;background:#252d36;padding:14px 16px}
+input[type=text]:focus-visible{outline:3px solid white;outline-offset:2px}
+.field{position:relative}.count{position:absolute;right:0;top:0;font-size:12px;color:#7d8894}
+.count.full{color:var(--cb)}
+.ghost{width:100%;background:none;border:1px solid #3a4652;color:#dce3eb;margin:0 0 12px;padding:12px}
+th.colA,th.colB{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rules{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:0 14px;margin:0 0 20px;font-size:14px;line-height:1.4}
+.rules dt{color:#aab4c0;padding:8px 0;border-top:1px solid #2c3540}
+.rules dd{margin:0;padding:8px 0;border-top:1px solid #2c3540;color:#f4f6f8}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;background:none;padding:4px;border-radius:12px}
+.chip{font-size:12px;color:#c3ccd6;background:#1c232b;border:1px solid #2c3540;border-radius:999px;padding:5px 10px}
+.setsTxt{font-weight:700}
+.stack{display:grid;gap:12px}
+
+/* Summary */
+.result{font-size:24px;font-weight:750;margin:0 0 4px}
+.result.a{background:none;border:0;color:var(--ca)}.result.b{background:none;border:0;color:var(--cb)}
+.sub{color:#aab4c0;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;margin-bottom:18px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;border-top:1px solid #2c3540;text-align:center}
+th{color:#aab4c0;font-weight:500;font-size:13px;border-top:0}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.win{font-weight:750}
+td sup{color:#aab4c0;font-size:11px;margin-left:2px}
+.colA{color:var(--ca)}.colB{color:var(--cb)}
+.unf{color:#aab4c0}
+
+/* Set-win animation layer (never blocks taps) */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#fx[hidden]{display:none}
+#fxRacket{position:absolute;width:64px;height:109px;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#fxBall{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;opacity:0}
+#fxRing{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #e6f54a;opacity:0}
+#fxBanner{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);text-align:center;opacity:0;background:rgba(16,20,25,.92);border-radius:18px;padding:12px 22px;box-shadow:0 12px 40px rgba(0,0,0,.5);white-space:nowrap}
+#fxBanner .l1{font-size:12px;letter-spacing:.12em;color:#aab4c0;text-transform:uppercase}
+#fxBanner .l2{font-size:22px;font-weight:750;margin-top:2px}
+#fxBanner .l3{font-size:15px;color:#dce3eb;margin-top:2px;font-variant-numeric:tabular-nums}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#252d36;color:#f4f6f8;border-radius:999px;padding:10px 18px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:40;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.lead{color:#c3ccd6;margin:0 0 18px;line-height:1.45}
+.oldCard{background:#141a21;border-radius:14px;padding:14px 16px;margin:0 0 20px}
+.oldCard .vs{font-weight:650;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oldCard .meta{color:#aab4c0;font-size:14px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hintTxt{font-size:12px;color:#7d8894;margin:-6px 0 18px}
+.themeRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.themeRow button{padding:12px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px}.themeRow button[aria-pressed=true]{border-color:#f4f6f8}.sw{display:inline-flex;gap:3px}.sw i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* =================== COURT LAYOUTS =================== */
+body.skeuo{background:radial-gradient(120% 40% at 15% -5%,rgba(255,250,225,.18),transparent 55%),radial-gradient(120% 40% at 85% -5%,rgba(255,250,225,.16),transparent 55%),linear-gradient(#141a24,#0b0f15 60%,#07090d) fixed}
+body.courtish main.cm{padding:14px 14px 24px}
+/* header plate */
+body.skeuo .cm .plate{height:58px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 18px;position:relative;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(#d9dee5,#9aa3ae 48%,#7c8591 52%,#b5bcc5);
+ box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.35)}
+body.skeuo .cm .screw{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3f5f7,#6d7681);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+body.skeuo .cm .screw::after{content:'';position:absolute;left:1px;right:1px;top:3.5px;height:1px;background:#4a525c;transform:rotate(35deg)}
+body.skeuo .cm h1{font-weight:900;font-size:22px;letter-spacing:.14em;color:#2b323b;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.25)}
+body.skeuo .cm #set{font:700 11px/1 ui-monospace,monospace;letter-spacing:.15em;color:#ffb347;background:#14100a;padding:8px 10px;border-radius:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.6);text-shadow:0 0 6px rgba(255,170,60,.9);white-space:nowrap}
+body.skeuo .cm .hright{gap:8px}
+body.skeuo .cm .icon{width:40px;height:40px;border-radius:50%;color:#2b323b;background:radial-gradient(circle at 35% 30%,#fff,#c9cfd6 45%,#8e97a2);box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.9)}
+body.skeuo .cm .icon svg{width:20px;height:20px}
+/* arena + court */
+body.courtish .cm .arena{margin-top:14px;position:relative;height:clamp(360px,calc(100dvh - 300px),560px);border-radius:6px;
+ background:repeating-linear-gradient(45deg,rgba(40,46,54,.95) 0 1.4px,transparent 1.4px 7px),repeating-linear-gradient(-45deg,rgba(40,46,54,.95) 0 1.4px,transparent 1.4px 7px),#0d1117;
+ box-shadow:0 18px 30px rgba(0,0,0,.6),inset 0 0 0 3px #1c222a}
+body.courtish .cm .court{position:absolute;inset:0 9px;display:block;margin:0;overflow:hidden}
+body.courtish .cm .turf{position:absolute;inset:16px 0;background-color:#2563a8;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.75  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),radial-gradient(90% 60% at 50% 50%,rgba(255,255,255,.08),transparent 70%),linear-gradient(#2a6db6,#1f5799);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+body.courtish .cm .line{position:absolute;background:rgba(255,255,255,.92)}
+body.courtish .cm .glass{position:absolute;left:0;right:0;height:16px;background:linear-gradient(180deg,rgba(190,225,255,.55),rgba(120,170,220,.25));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+body.courtish .cm .glass::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 0 20%,rgba(255,255,255,.55) 22%,transparent 26% 60%,rgba(255,255,255,.35) 62%,transparent 64%)}
+body.courtish .cm .glass.top{top:0}body.courtish .cm .glass.bot{bottom:0}
+body.courtish .cm .post{position:absolute;width:5px;height:16px;background:linear-gradient(90deg,#3a414a,#8c96a1,#3a414a)}
+body.courtish .cm .net{position:absolute;left:0;right:0;top:50%;height:16px;transform:translateY(-50%);z-index:3;pointer-events:none;
+ background:repeating-linear-gradient(90deg,rgba(20,22,26,.85) 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,rgba(20,22,26,.85) 0 1px,transparent 1px 5px),rgba(0,0,0,.18);box-shadow:0 9px 10px -4px rgba(0,0,0,.55)}
+body.courtish .cm .net::before{content:'';position:absolute;left:0;right:0;top:-4px;height:6px;background:linear-gradient(#fff,#dfe3e8);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+body.courtish .cm .netTape{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:800 9px/1 system-ui;letter-spacing:.25em;color:#1f5799;background:#fff;padding:1px 6px;border-radius:2px}
+body.courtish .cm .netpost{position:absolute;top:50%;width:12px;height:26px;transform:translateY(-55%);border-radius:3px;z-index:4;background:linear-gradient(90deg,#2b3038,#9aa4af 45%,#2b3038);box-shadow:0 4px 6px rgba(0,0,0,.6)}
+/* team halves = tap areas */
+body.courtish .cm .chalf{position:absolute;left:0;right:0;height:calc(50% - 16px);z-index:2;display:block}
+body.courtish .cm .chalf.top{top:16px}body.courtish .cm .chalf.bot{bottom:16px}
+body.courtish .cm .team{width:100%;height:100%;min-height:0;border-radius:0;background:transparent!important;border:0!important;padding:10px 8px;gap:9px;justify-content:center;color:var(--ca)}
+body.courtish .cm .team.b{color:var(--cb)}
+body.courtish .cm .team:active{background:rgba(255,255,255,.05)!important}
+body.courtish .cm .team:focus-visible{outline-offset:-6px}
+body.courtish .cm .plaque{display:flex;align-items:center;padding:7px 16px;border-radius:10px;background:linear-gradient(#262c34,#12161b);box-shadow:0 4px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);max-width:calc(100% - 100px)}
+body.courtish .cm .pq{display:flex;flex-direction:column;align-items:center;min-width:0}
+body.courtish .cm .tname{font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:0;max-width:100%;text-shadow:0 0 8px currentColor}
+body.courtish .cm .players{color:#b9c3cf;opacity:1;margin:1px 0 0;min-height:0;font-size:11px;padding:0}
+body.courtish .cm .players:empty{display:none}
+body.courtish .cm .score{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.courtish .cm .flaps{display:flex;gap:6px;padding:7px;border-radius:12px;background:linear-gradient(#1a1d22,#0c0e11);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+body.courtish .cm .flap{position:relative;width:clamp(48px,15vw,62px);height:clamp(64px,19vw,84px);border-radius:7px;overflow:hidden;display:grid;place-items:center;font:800 clamp(48px,15vw,64px)/1 system-ui;color:#f4f4f0;
+ background:linear-gradient(#3a3f47,#2a2e34 49.5%,#16191d 50%,#23272d);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 3px rgba(0,0,0,.6);transform-origin:50% 50%}
+body.courtish .cm .flap::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#07080a;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+body.courtish .cm .flap span{text-shadow:0 2px 2px rgba(0,0,0,.5)}
+body.courtish .cm .sets{color:rgba(255,255,255,.75);gap:8px;font-size:10px;letter-spacing:.2em}
+body.courtish .cm .pip{width:18px;height:18px;border:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(0,0,0,.45),rgba(0,0,0,.15));box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden}
+body.courtish .cm .pip.on{background:radial-gradient(circle at 32% 28%,#fbffd0,#e2f53a 35%,#b9cc12 75%,#8a9a08);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+body.courtish .cm .pip.on::before,body.courtish .cm .pip.on::after{content:'';position:absolute;top:2px;bottom:2px;width:12px;border:1.6px solid rgba(255,255,255,.95);border-radius:50%}
+body.courtish .cm .pip.on::before{left:-8px;border-left-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+body.courtish .cm .pip.on::after{right:-8px;border-right-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+body.courtish .cm .setsTxt{color:#fff}
+body.courtish .cm .hint{font:700 9px/1 system-ui;letter-spacing:.3em;color:rgba(255,255,255,.4);opacity:1}
+body.courtish .cm .chalf.top .hint{position:absolute;top:8px;left:0;right:0}body.courtish .cm .chalf.bot .hint{position:absolute;bottom:8px;left:0;right:0}
+body.courtish .cm .editBtn{top:auto;bottom:auto;right:10px;width:34px;height:34px;border-radius:10px;background:linear-gradient(#3a424c,#1e242b)!important;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+body.courtish .cm .chalf.top .editBtn{top:10px}body.courtish .cm .chalf.bot .editBtn{bottom:10px}
+body.courtish .cm .editBtn svg{width:15px;height:15px}
+/* advantage ball resting on court */
+body.courtish .cm .courtBall{position:absolute;left:18px;width:30px;height:30px;z-index:5;pointer-events:none;opacity:0;transform:translateY(-40px) scale(.6);filter:drop-shadow(0 7px 4px rgba(0,0,0,.5));transition:opacity .2s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+body.courtish .cm .chalf.top .courtBall{top:12px}body.courtish .cm .chalf.bot .courtBall{bottom:12px}
+body.courtish .cm .courtBall.on{opacity:1;transform:none}
+body[data-theme=pop].courtish .cm .courtBall circle{fill:url(#bga)}
+body[data-theme=pop].courtish .cm #cballb circle{fill:url(#bgb)}
+body[data-theme=pop].courtish .cm .courtBall path{stroke:#fff}
+/* golden point on a court half */
+body.courtish .cm .team.golden{animation:none}
+body.courtish .cm .goldTag{bottom:auto}
+body.courtish .cm .chalf.top .goldTag{top:9px}body.courtish .cm .chalf.bot .goldTag{bottom:7px}
+/* games scoreboard with bulbs */
+body.skeuo .cm .games{margin-top:14px;border-radius:12px;padding:10px 14px 12px;background:linear-gradient(#1b1f25,#0f1216);box-shadow:0 8px 16px rgba(0,0,0,.55),inset 0 0 0 2px #2c333c,inset 0 2px 0 rgba(255,255,255,.06)}
+body.skeuo .cm .games.tb{box-shadow:0 8px 16px rgba(0,0,0,.55),inset 0 0 0 2px rgba(227,245,59,.6),0 0 22px rgba(227,245,59,.18)}
+body.skeuo .cm .gside{min-width:0}
+body.skeuo .cm .gnum{font:700 28px/1 ui-monospace,'Courier New',monospace;padding:5px 10px;border-radius:6px;background:#060708;box-shadow:inset 0 2px 5px rgba(0,0,0,.9);text-shadow:0 0 8px currentColor;min-width:0;text-align:center}
+body.skeuo .cm .glabel{font-weight:700;font-size:10px;letter-spacing:.22em;color:#8b95a2}
+body.skeuo .cm .bar{gap:16px;margin-top:10px}body.skeuo .cm .bar .half{gap:6px}
+body.skeuo .cm .seg{height:12px;border-radius:6px;background:radial-gradient(circle at 50% 30%,#2a2f36,#15181c);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06)}
+body.skeuo .cm .left .seg.on{background:radial-gradient(circle at 50% 30%,#fff,var(--ca) 60%);box-shadow:0 0 10px var(--ca)}
+body.skeuo .cm .right .seg.on{background:radial-gradient(circle at 50% 30%,#fff,var(--cb) 60%);box-shadow:0 0 10px var(--cb)}
+/* status ticker */
+body.skeuo .cm #status{margin:14px auto;font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffb347;background:#0a0806;padding:9px 16px;border-radius:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);text-shadow:0 0 6px rgba(255,170,60,.9)}
+body.skeuo .cm #status.gold{color:#ffd65c}
+/* physical keys */
+body.skeuo .cm .actions{margin:0 0 16px}
+body.skeuo .cm .actions button{height:52px;padding:0;border-radius:14px;font-weight:700;color:#e9edf2;background:linear-gradient(#3b434d,#262c33);box-shadow:0 5px 0 #14181c,0 9px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .08s,box-shadow .08s}
+body.skeuo .cm .actions button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #14181c,0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+body.skeuo .cm #endBtn{background:linear-gradient(#d9473f,#a52a24);box-shadow:0 5px 0 #6a1612,0 9px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+body.skeuo .cm #endBtn:active:not(:disabled){box-shadow:0 1px 0 #6a1612,0 3px 6px rgba(0,0,0,.5)}
+body.skeuo .cm details{background:linear-gradient(#1b1f25,#13171c);box-shadow:inset 0 0 0 1px #2c333c}
+/* shorter phones: compact boards, no "tap to score" hint */
+@media (max-height:760px){
+ body.courtish .cm .hint{display:none}
+ body.courtish .cm .team{gap:7px}
+ body.courtish .cm .flap{width:48px;height:64px;font-size:48px}
+ body.courtish .cm .plaque{padding:5px 12px}body.courtish .cm .tname{font-size:14px}body.courtish .cm .players{font-size:10px}
+ body.skeuo .cm .games{padding:8px 12px 10px}body.skeuo .cm .gnum{font-size:24px}
+ body.skeuo .cm #status{margin:10px auto}
+}
+
+/* ---------- Standard layout: hide all court pieces, cards side by side (US left) ---------- */
+body:not(.courtish) .cm .turf,body:not(.courtish) .cm .glass,body:not(.courtish) .cm .post,body:not(.courtish) .cm .net,body:not(.courtish) .cm .netpost,
+body:not(.courtish) .cm .flaps,body:not(.courtish) .cm .courtBall,body:not(.courtish) .cm .hTap,body:not(.skeuo) .cm .screw{display:none}
+body:not(.courtish) .cm .chalf.bot{order:-1}
+body:not(.courtish) .cm .plaque,body:not(.courtish) .cm .pq{display:contents}
+body:not(.courtish) .cm .team .tname{order:1}body:not(.courtish) .cm .team .players{order:2}body:not(.courtish) .cm .team .sets{order:3}
+body:not(.courtish) .cm .team .score{order:4}body:not(.courtish) .cm .team .hint{order:5}
+body.courtish .cm .hPoint{display:none}
+body.courtish .cm .games .tbBall{display:none}
+
+/* ---------- Flat court: same court, flat colours, no textures or 3D ---------- */
+body.flat .cm .arena{background:none;box-shadow:none;border-radius:18px;overflow:hidden}
+body.flat .cm .court{inset:0}
+body.flat .cm .turf{inset:0;background:#2b67ad;box-shadow:none;border-radius:18px}
+body.flat .cm .line{background:rgba(255,255,255,.8)}
+body.flat .cm .glass,body.flat .cm .post,body.flat .cm .netpost{display:none}
+body.flat .cm .net{height:4px;background:#fff;box-shadow:none}
+body.flat .cm .net::before{display:none}
+body.flat .cm .netTape{top:-7px;color:#2b67ad;border-radius:999px;padding:2px 8px}
+body.flat .cm .chalf{height:calc(50% - 2px)}body.flat .cm .chalf.top{top:0}body.flat .cm .chalf.bot{bottom:0}
+body.flat .cm .plaque{background:rgba(9,22,40,.45);box-shadow:none;border-radius:999px;padding:6px 16px}
+body.flat .cm .tname{text-shadow:none}
+body.flat .cm .players{color:rgba(255,255,255,.75)}
+body.flat .cm .flaps{display:none}
+body.flat .cm .score{position:static;width:auto;height:auto;clip:auto;overflow:visible;font-size:clamp(64px,19vw,96px);font-weight:800;line-height:1;color:#fff}
+body.flat .cm .pip{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+body.flat .cm .pip.on{background:#e3f53b;box-shadow:none}
+body.flat .cm .pip.on::before,body.flat .cm .pip.on::after{display:none}
+body.flat .cm .sets{color:rgba(255,255,255,.8)}
+body.flat .cm .hint{color:rgba(255,255,255,.55)}
+body.flat .cm .editBtn{background:rgba(9,22,40,.45)!important;box-shadow:none}
+body.flat .cm .courtBall{filter:none}
+body.flat .cm .team:active{background:rgba(255,255,255,.07)!important}
+body.flat .cm .games{margin-top:14px}
+@media (max-height:760px){body.flat .cm .score{font-size:64px}}
+.layoutRow{grid-template-columns:1fr 1fr 1fr}
+.themeRow button{font-size:14px;padding:12px 6px;white-space:nowrap}
+
+/* Serve badge: replaces the hint on the serving team */
+.serveTag{display:none;align-items:center;gap:6px;font:700 11px/1 system-ui;letter-spacing:.1em;color:#fff;background:rgba(0,0,0,.28);border-radius:999px;padding:5px 10px 5px 7px;white-space:nowrap;max-width:calc(100% - 60px);overflow:hidden;order:5}
+.serveTag svg{width:14px;height:14px;flex:none}
+.stxt{overflow:hidden;text-overflow:ellipsis}
+.team.serving .serveTag{display:inline-flex}
+body.courtish .team.serving .hint{display:none!important}
+.team.golden .serveTag{visibility:hidden}
+/* Standard cards: badge sits at the top, clear of the edit icon */
+body:not(.courtish) .cm .team{padding-top:36px}
+body:not(.courtish) .team .serveTag{position:absolute;top:9px;left:50%;transform:translateX(-50%);max-width:calc(100% - 12px);font-size:10px;letter-spacing:.03em;padding:4px 8px 4px 5px;gap:4px}
+
+body.courtish .cm .serveTag{position:absolute;left:50%;transform:translateX(-50%)}
+body.courtish .cm .chalf.top .serveTag{top:9px}body.courtish .cm .chalf.bot .serveTag{bottom:9px}
+body.skeuo .cm .serveTag{background:linear-gradient(#262c34,#12161b);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.statusRow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.statusRow #status{margin-left:0;margin-right:0}
+.swapServe{padding:7px 12px;font-size:13px;border-radius:999px;background:#252d36;color:#dce3eb}
+.serveOrder{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aab4c0;font-size:13px;margin:-4px 0 14px}
+.serveOrder button{padding:8px 12px;font-size:13px;border-radius:12px}
+/* Seven-segment score (Flat court) */
+.seven{display:none}
+body.flat .cm .score{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.flat .cm .seven{display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:#0b1016;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+body.flat .cm .seven svg{width:clamp(40px,12vw,52px);height:auto;overflow:visible}
+body.flat .cm .seven .off{fill:rgba(255,255,255,.07)}
+body.flat .cm .team.a .seven .on{fill:var(--ca);filter:drop-shadow(0 0 4px var(--ca))}
+body.flat .cm .team.b .seven .on{fill:var(--cb);filter:drop-shadow(0 0 4px var(--cb))}
+@media (max-height:760px){body.flat .cm .seven{padding:7px 9px}body.flat .cm .seven svg{width:38px}}
+</style>
+<main class="cm">
+<header class="plate">
+  <i class="screw" style="left:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
+  <h1>PADEL</h1>
+  <div class="hright"><small id="set">SET 1</small>
+    <button class="icon" id="openRules" aria-label="Match rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button>
+    <button class="icon" id="openSettings" aria-label="Match settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<div class="arena"><div class="court teams">
+  <div class="turf" aria-hidden="true">
+    <i class="line" style="left:0;right:0;top:0;height:3px"></i><i class="line" style="left:0;right:0;bottom:0;height:3px"></i>
+    <i class="line" style="left:0;top:0;bottom:0;width:3px"></i><i class="line" style="right:0;top:0;bottom:0;width:3px"></i>
+    <i class="line" style="left:0;right:0;top:15%;height:3px"></i><i class="line" style="left:0;right:0;bottom:15%;height:3px"></i>
+    <i class="line" style="left:calc(50% - 1.5px);top:15%;bottom:15%;width:3px"></i>
+  </div>
+  <i class="glass top" aria-hidden="true"></i><i class="glass bot" aria-hidden="true"></i>
+  <i class="post" style="top:0;left:24%"></i><i class="post" style="top:0;left:50%"></i><i class="post" style="top:0;left:76%"></i>
+  <i class="post" style="bottom:0;left:24%"></i><i class="post" style="bottom:0;left:50%"></i><i class="post" style="bottom:0;left:76%"></i>
+  <div class="teamWrap chalf top"><button class="team b" id="b"><span class="plaque"><span class="pq"><span class="tname" id="nb">THEM</span><span class="players" id="plb"></span></span></span><span class="flaps" aria-hidden="true"><span class="flap"><span></span></span><span class="flap"><span>0</span></span></span><span class="score" id="pb">0</span><span class="sets"><span id="sb"></span>SETS</span><span class="seven" aria-hidden="true"></span><span class="hint hPoint">＋ POINT</span><span class="hint hTap">TAP TO SCORE</span><span class="serveTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c4.4 0 6.6 3.2 6.6 6.9 0 3.6-2.6 5.8-4.8 6.5l-.6 2.3h-2.4l-.6-2.3c-2.2-.7-4.8-2.9-4.8-6.5 0-3.7 2.2-6.9 6.6-6.9z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="6.6" r="1" fill="currentColor"/><circle cx="14" cy="6.6" r="1" fill="currentColor"/><circle cx="12" cy="9.6" r="1" fill="currentColor"/><circle cx="10" cy="12.4" r="1" fill="currentColor"/><circle cx="14" cy="12.4" r="1" fill="currentColor"/><rect x="10.6" y="17.2" width="2.8" height="5.4" rx="1.2" fill="currentColor"/></svg><span class="stxt">SERVING</span></span></button><button class="editBtn eb" id="editB" aria-label="Edit team 2 names"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><svg class="tbBall courtBall" id="cballb" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="bgb" cx="32%" cy="28%" r="75%"><stop offset="0" stop-color="#fbffd0"/><stop offset=".35" stop-color="#e2f53a"/><stop offset=".8" stop-color="#b3c512"/><stop offset="1" stop-color="#7f8e06"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#bgb)"/><path d="M3.5 6.5C9 9 9 15 3.5 17.5M20.5 6.5C15 9 15 15 20.5 17.5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></div>
+  <i class="net" aria-hidden="true"><span class="netTape">PADEL</span></i><i class="netpost" style="left:-3px"></i><i class="netpost" style="right:-3px"></i>
+  <div class="teamWrap chalf bot"><button class="team a" id="a"><span class="sets"><span id="sa"></span>SETS</span><span class="flaps" aria-hidden="true"><span class="flap"><span></span></span><span class="flap"><span>0</span></span></span><span class="score" id="pa">0</span><span class="plaque"><span class="pq"><span class="tname" id="na">US</span><span class="players" id="pla"></span></span></span><span class="seven" aria-hidden="true"></span><span class="hint hPoint">＋ POINT</span><span class="hint hTap">TAP TO SCORE</span><span class="serveTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c4.4 0 6.6 3.2 6.6 6.9 0 3.6-2.6 5.8-4.8 6.5l-.6 2.3h-2.4l-.6-2.3c-2.2-.7-4.8-2.9-4.8-6.5 0-3.7 2.2-6.9 6.6-6.9z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="6.6" r="1" fill="currentColor"/><circle cx="14" cy="6.6" r="1" fill="currentColor"/><circle cx="12" cy="9.6" r="1" fill="currentColor"/><circle cx="10" cy="12.4" r="1" fill="currentColor"/><circle cx="14" cy="12.4" r="1" fill="currentColor"/><rect x="10.6" y="17.2" width="2.8" height="5.4" rx="1.2" fill="currentColor"/></svg><span class="stxt">SERVING</span></span></button><button class="editBtn ea" id="editA" aria-label="Edit team 1 names"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><svg class="tbBall courtBall" id="cballa" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="bga" cx="32%" cy="28%" r="75%"><stop offset="0" stop-color="#fbffd0"/><stop offset=".35" stop-color="#e2f53a"/><stop offset=".8" stop-color="#b3c512"/><stop offset="1" stop-color="#7f8e06"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#bga)"/><path d="M3.5 6.5C9 9 9 15 3.5 17.5M20.5 6.5C15 9 15 15 20.5 17.5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></div>
+</div></div>
+
+<div class="games" aria-label="Games in this set" role="group">
+  <div class="grow"><span class="gside"><span class="gnum ga" id="ga">0</span><svg class="tbBall" id="balla" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3f53b"/><path d="M3.5 6.5C9 9 9 15 3.5 17.5M20.5 6.5C15 9 15 15 20.5 17.5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></span><span class="glabel" id="glabel">GAMES</span><span class="gside right"><svg class="tbBall" id="ballb" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3f53b"/><path d="M3.5 6.5C9 9 9 15 3.5 17.5M20.5 6.5C15 9 15 15 20.5 17.5" stroke="#fff" stroke-width="1.8" fill="none"/></svg><span class="gnum gb" id="gb">0</span></span></div>
+  <div class="bar" aria-hidden="true"><div class="half left" id="barA"></div><div class="half right" id="barB"></div></div>
+</div>
+
+<div class="statusRow"><div id="status" role="status" aria-live="polite">Scoring engine not running. Open this file in a browser that supports JavaScript.</div><button id="swapServe" class="swapServe" hidden>⇄ Change server</button><button id="swapPartner" class="swapServe" hidden>⇅ Switch player</button></div>
+
+<div class="actions"><button id="undo">↶ Undo</button><button id="endBtn">End match</button></div>
+
+<details id="scores"><summary>Set scores <span id="scoresCount"></span></summary><ul class="setlist" id="setlist"></ul><p class="empty" id="noScores">No games played yet.</p><button class="copyBtn" id="copy">Copy scores</button></details>
+
+<footer><button class="chips" id="footer" aria-label="Match rules"></button></footer>
+</main>
+
+<!-- Settings popup (changes are a draft until applied) -->
+<div class="overlay" id="settingsBox" hidden><div class="dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Match settings</h2>
+  <label>Scoring at deuce<select id="mode"><option value="adv">Advantage</option><option value="gold">Golden point</option></select></label>
+  <label>Set length<select id="lenMode"><option value="6">6 games (standard)</option><option value="4">4 games (mini set)</option><option value="custom">Custom…</option></select></label>
+  <div class="custom" id="lenCustom" hidden>
+    <div class="stepper"><span>Games to win a set</span><div class="sctl"><button type="button" id="lenMinus" aria-label="Fewer games">−</button><output id="lenVal" aria-live="polite">6</output><button type="button" id="lenPlus" aria-label="More games">+</button></div></div>
+  </div>
+  <label>Match format<select id="fmt">
+    <option value="full">Best of 3 · full third set</option>
+    <option value="noTB">Best of 3 · third set without tie-break</option>
+    <option value="stb10">Best of 3 · super tie-break to 10 at 1–1</option>
+    <option value="mtb7">Best of 3 · tie-break to 7 at 1–1</option>
+    <option value="one">One set (casual)</option>
+    <option value="custom">Custom…</option>
+  </select></label>
+  <div class="custom" id="fmtCustom" hidden>
+    <div class="stepper"><span>Sets to win the match<small id="bestOf"></small></span><div class="sctl"><button type="button" id="setsMinus" aria-label="Fewer sets">−</button><output id="setsVal" aria-live="polite">2</output><button type="button" id="setsPlus" aria-label="More sets">+</button></div></div>
+    <label id="deciderRow">Deciding set<select id="decider"><option value="full">Normal set with tie-break</option><option value="noTB">Normal set, no tie-break</option><option value="stb10">Super tie-break to 10</option><option value="mtb7">Tie-break to 7</option></select></label>
+  </div>
+  <div class="field" style="margin-bottom:16px"><span style="color:#aab4c0;font-size:14px">Layout <small>· applies instantly</small></span>
+    <div class="themeRow layoutRow" role="group" aria-label="Layout">
+      <button type="button" data-layout-btn="standard" aria-pressed="true">Standard</button>
+      <button type="button" data-layout-btn="court" aria-pressed="false">Court</button>
+      <button type="button" data-layout-btn="flat" aria-pressed="false">Flat court</button>
+    </div></div>
+  <div class="field" style="margin-bottom:16px"><span style="color:#aab4c0;font-size:14px">Colour theme <small>· applies instantly</small></span>
+    <div class="themeRow" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="classic" aria-pressed="true"><span class="sw"><i style="background:#78e7ce"></i><i style="background:#ffc078"></i></span>Classic</button>
+      <button type="button" data-theme-btn="pop" aria-pressed="false"><span class="sw"><i style="background:#c6ff00"></i><i style="background:#ff3d8b"></i></span>Electric Pop</button>
+    </div></div>
+  <details class="rulesBox"><summary>Rules summary</summary><dl class="rules" id="rulesList"></dl></details>
+  <div class="row"><button id="resetBtn" class="danger">Reset match</button><button id="applyBtn" class="primary">Done</button></div>
+</div></div>
+
+<!-- Rules info popup -->
+<div class="overlay" id="rulesBox" hidden><div class="dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <h2 id="rulesTitle">Match rules</h2>
+  <dl class="rules" id="rulesInfo"></dl>
+  <div class="row"><button id="rulesSettings">Change settings</button><button id="rulesClose" class="primary">Close</button></div>
+</div></div>
+
+<!-- Team names popup -->
+<div class="overlay" id="teamBox" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+  <h2 id="teamTitle">Edit team</h2>
+  <label class="field">Team name<span class="count" id="cName"></span><input type="text" id="tName" maxlength="12" autocomplete="off" spellcheck="false"></label>
+  <label class="field">Player 1 <small>(optional)</small><span class="count" id="cP1"></span><input type="text" id="tP1" maxlength="16" autocomplete="off"></label>
+  <label class="field">Player 2 <small>(optional)</small><span class="count" id="cP2"></span><input type="text" id="tP2" maxlength="16" autocomplete="off"></label>
+  <div class="serveOrder"><span>Player 1 serves first at the start of a match</span><button type="button" id="swapPlayers">⇅ Swap</button></div>
+  <button id="teamReset" class="ghost">Reset names</button>
+  <div class="row"><button id="teamCancel">Cancel</button><button id="teamSave" class="primary">Save</button></div>
+</div></div>
+
+<!-- Match summary popup -->
+<div class="overlay" id="summaryBox" hidden><canvas id="confetti" aria-hidden="true"></canvas><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+  <p class="result" id="sumTitle"></p>
+  <p class="sub" id="sumSub"></p>
+  <table><thead><tr><th scope="col"></th><th scope="col" class="colA" id="thA">US</th><th scope="col" class="colB" id="thB">THEM</th></tr></thead><tbody id="sumRows"></tbody></table>
+  <div class="stack">
+    <button id="sumCopy" class="copyBtn" style="width:100%;margin:0">Copy scores</button>
+    <div class="row"><button id="sumNew" class="primary">New match</button><button id="sumClose">Close</button></div>
+  </div>
+</div></div>
+
+<!-- First visit welcome -->
+<div class="overlay" id="welcomeBox" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+  <h2 id="welTitle">Welcome to Padel Scorekeeper</h2>
+  <p class="lead">Set up your teams and format, or skip and start scoring. You can change all of this later.</p>
+  <div class="two">
+    <label>Team 1<input type="text" id="wA" maxlength="12" placeholder="US" autocomplete="off"></label>
+    <label>Team 2<input type="text" id="wB" maxlength="12" placeholder="THEM" autocomplete="off"></label>
+  </div>
+  <label>Match format<select id="wFmt">
+    <option value="full">Best of 3 · full third set</option>
+    <option value="stb10">Best of 3 · super tie-break to 10 at 1–1</option>
+    <option value="noTB">Best of 3 · third set without tie-break</option>
+    <option value="mtb7">Best of 3 · tie-break to 7 at 1–1</option>
+    <option value="one">One set (casual)</option>
+  </select></label>
+  <label>Scoring at deuce<select id="wMode"><option value="adv">Advantage</option><option value="gold">Golden point</option></select></label>
+  <p class="hintTxt">Player names, mini sets and custom formats are in ⚙ Settings and the ✎ on each team.</p>
+  <div class="row"><button id="welSkip">Skip</button><button id="welStart" class="primary">Start match</button></div>
+</div></div>
+
+<!-- Old unfinished match -->
+<div class="overlay" id="oldBox" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="oldTitle">
+  <h2 id="oldTitle">Continue your last match?</h2>
+  <p class="lead" id="oldWhen"></p>
+  <div class="oldCard"><div class="vs" id="oldVs"></div><div class="meta" id="oldMeta"></div></div>
+  <div class="row"><button id="oldContinue">Continue</button><button id="oldNew" class="primary">Start new match</button></div>
+</div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Confirmation popup (sits above the others) -->
+<div class="overlay" id="confirmBox" hidden><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg"><h2 id="confirmTitle"></h2><p id="confirmMsg"></p><div class="row"><button id="confirmCancel">Cancel</button><button id="confirmOk" class="danger"></button></div></div></div>
+
+<div id="fx" hidden aria-hidden="true">
+  <svg id="fxRacket" viewBox="0 0 100 170">
+    <path id="fxHead" d="M50 4C80 4 96 26 96 52C96 80 79 99 62 107L59 121H41L38 107C21 99 4 80 4 52C4 26 20 4 50 4Z" stroke-width="5"/>
+    <g id="fxHoles" fill="rgba(0,0,0,.32)"></g>
+    <path d="M50 92L57 106H43Z" fill="rgba(0,0,0,.45)"/>
+    <rect x="41" y="119" width="18" height="48" rx="6" fill="#1b2026"/>
+    <path d="M41 128l18 6M41 138l18 6M41 148l18 6M41 158l18 6" stroke="#39414b" stroke-width="2"/>
+  </svg>
+  <svg id="fxBall" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f53b"/><path d="M3.5 6.5C9 9 9 15 3.5 17.5M20.5 6.5C15 9 15 15 20.5 17.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/></svg>
+  <div id="fxRing"></div>
+  <div id="fxBanner"><div class="l1" id="fxL1"></div><div class="l2" id="fxL2"></div><div class="l3" id="fxL3"></div></div>
+</div>
+<script>
+// ---------- State ----------
+// p points · g games · s sets · done finished sets · tot total points won
+// start/end timestamps · ended = stopped early with "End match"
+// Settings: mode · lenMode ('6'|'4'|'custom') + setLen (games per set) · fmt (preset or 'custom') + setsWin + decider
+const fresh=()=>({server0:0,order:[0,0],p:[0,0],g:[0,0],s:[0,0],done:[],tot:[0,0],start:null,end:null,ended:false,mode:'adv',lenMode:'6',setLen:6,fmt:'full',setsWin:2,decider:'full'});
+let m=fresh(),history=[];
+try{let x=JSON.parse(localStorage.getItem('padel-v1'));if(x&&x.m&&Array.isArray(x.history)){if(!x.m.lenMode)x.m.lenMode=x.m.setLen===4?'4':'6';m=Object.assign(fresh(),x.m);history=x.history.map(h=>Object.assign(fresh(),h))}}catch(e){}
+const $=id=>document.getElementById(id);
+const clone=x=>JSON.parse(JSON.stringify(x));
+function save(){try{localStorage.setItem('padel-v1',JSON.stringify({m,history}))}catch(e){}}
+// Team & player names live outside the match state, so Undo/New match never touch them
+const DEFAULT_TEAMS=[{name:'US',players:['','']},{name:'THEM',players:['','']}];
+const NAME_MAX=12,PLAYER_MAX=16;
+let teams=clone(DEFAULT_TEAMS);
+try{let t=JSON.parse(localStorage.getItem('padel-teams'));if(Array.isArray(t)&&t.length===2)teams=t.map((x,i)=>({name:String(x.name||DEFAULT_TEAMS[i].name).slice(0,NAME_MAX),players:[0,1].map(k=>String((x.players||[])[k]||'').slice(0,PLAYER_MAX))}))}catch(e){}
+const TEAM={get 0(){return teams[0].name},get 1(){return teams[1].name}};
+const playersOf=i=>teams[i].players.filter(Boolean).join(' & ');
+function saveTeams(){try{localStorage.setItem('padel-teams',JSON.stringify(teams))}catch(e){}}
+
+// ---------- Rules ----------
+// Sets needed to win, and the deciding-set rule, for any settings object
+const PRESET_DEC=['full','noTB','stb10','mtb7'];
+const kOf=s=>s.fmt==='one'?1:s.fmt==='custom'?s.setsWin:2;
+const decOf=s=>s.fmt==='custom'?s.decider:PRESET_DEC.includes(s.fmt)?s.fmt:'full';
+const setsToWin=()=>kOf(m);
+const DEC=()=>decOf(m);
+const won=()=>m.s.some(x=>x===setsToWin());
+const done=()=>won()||m.ended;
+const winner=()=>m.s.findIndex(x=>x===setsToWin()); // -1 if nobody won
+function deciding(){let k=setsToWin();return k>1&&m.s[0]===k-1&&m.s[1]===k-1}
+function matchTB(){return deciding()&&(DEC()==='mtb7'||DEC()==='stb10')}
+function setTB(){let L=m.setLen;return !matchTB()&&m.g[0]===L&&m.g[1]===L&&!(deciding()&&DEC()==='noTB')}
+function tb(){return matchTB()||setTB()}
+function tbTarget(){return matchTB()&&DEC()==='stb10'?10:7}
+const inProgress=()=>m.tot.some(Boolean)||m.p.some(Boolean)||m.g.some(Boolean)||m.s.some(Boolean);
+
+let animateNext=false;
+function awardPoint(i){
+  if(done())return;
+  animateNext=true;
+  m.last=Date.now();
+  history.push(clone(m));
+  let setsBefore=m.s[0]+m.s[1];
+  if(!m.start)m.start=Date.now();
+  let j=1-i,goldenPt=!tb()&&m.mode==='gold'&&m.p[0]>=3&&m.p[1]>=3&&m.p[0]===m.p[1];
+  m.p[i]++;m.tot[i]++;
+  if(tb()){
+    if(m.p[i]>=tbTarget()&&m.p[i]-m.p[j]>=2)winSet(i);       // first to 7/10, win by 2
+  }else if(m.p[i]>=4&&(m.mode==='gold'||m.p[i]-m.p[j]>=2)){
+    m.g[i]++;m.p=[0,0];
+    if(m.g[i]>=m.setLen&&m.g[i]-m.g[j]>=2)winSet(i);
+  }
+  let setWon=m.s[0]+m.s[1]>setsBefore;
+  if(done()){
+    m.end=Date.now();celebrate=won();render();bump(i);if(goldenPt)goldFlash(i);
+    // Let the racket shot play before the summary pops up
+    if(setWon){let ms=playSetFx(i);clearTimeout(summaryTimer);summaryTimer=setTimeout(openSummary,ms)}else openSummary();
+    return;
+  }
+  render();
+  bump(i);
+  if(goldenPt)goldFlash(i);
+  if(setWon)playSetFx(i);
+}
+let summaryTimer=null,celebrate=false;
+function winSet(i){
+  if(matchTB())m.done.push({g:null,tb:m.p.slice(),kind:DEC()==='stb10'?'stb':'mtb'});
+  else if(setTB()){let g=m.g.slice();g[i]++;m.done.push({g,tb:m.p.slice(),kind:'set'})}
+  else m.done.push({g:m.g.slice(),tb:null,kind:'set'});
+  m.s[i]++;m.g=[0,0];m.p=[0,0];
+}
+function undo(){if(history.length){clearTimeout(summaryTimer);celebrate=false;m=history.pop();m.last=Date.now();closeModal('summaryBox');render()}}
+
+// ---------- Popups (stack, focus trap, Escape) ----------
+const stack=[];
+function openModal(id,focusEl){let el=$(id);if(!el.hidden)return;stack.push({el,last:document.activeElement});el.hidden=false;(focusEl||el.querySelector('button:not([disabled]),select')).focus()}
+function closeModal(id){let k=stack.findIndex(s=>s.el.id===id);if(k<0)return;let s=stack.splice(k,1)[0];s.el.hidden=true;if(s.last&&document.contains(s.last)&&!s.last.closest('[hidden]'))s.last.focus()}
+function dismissTop(){let t=stack[stack.length-1];if(!t)return;if(t.el.id==='confirmBox')closeConfirm(false);else if(t.el.id==='welcomeBox')finishWelcome(false);else if(t.el.id==='oldBox')continueOld();else closeModal(t.el.id)}
+document.addEventListener('keydown',e=>{
+  let t=stack[stack.length-1];if(!t)return;
+  if(e.key==='Escape'){e.preventDefault();dismissTop()}
+  else if(e.key==='Tab'){
+    let f=[...t.el.querySelectorAll('button:not([disabled]),select,input,summary')].filter(x=>x.offsetParent!==null);if(!f.length)return;
+    let k=f.indexOf(document.activeElement);e.preventDefault();
+    f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+  }
+});
+['settingsBox','summaryBox','confirmBox','rulesBox','teamBox','welcomeBox','oldBox'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))dismissTop()}));
+
+let onConfirm=null;
+function askConfirm(title,msg,okLabel,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;$('confirmOk').textContent=okLabel;onConfirm=cb;openModal('confirmBox',$('confirmCancel'))}
+function closeConfirm(ok){let cb=onConfirm;onConfirm=null;closeModal('confirmBox');if(ok&&cb)cb()}
+$('confirmOk').addEventListener('click',()=>closeConfirm(true));
+$('confirmCancel').addEventListener('click',()=>closeConfirm(false));
+
+// ---------- Match actions ----------
+const KEYS=['mode','lenMode','setLen','fmt','setsWin','decider'];
+const settings=()=>{let o={};KEYS.forEach(k=>o[k]=m[k]);return o};
+function newMatch(){m=Object.assign(fresh(),settings());history=[];closeModal('settingsBox');closeModal('summaryBox');render()}
+function reset(){
+  if(!inProgress()){newMatch();return}
+  let msg=done()?'This clears the finished match and its scores. Copy the scores first if you want to keep them.':'This will delete the current score — points, games and sets — and start a new match. This can’t be undone.';
+  askConfirm(done()?'Start a new match?':'Reset match?',msg,done()?'New match':'Reset match',newMatch);
+}
+function endMatch(){
+  if(done()){openSummary();return}
+  askConfirm('End match now?','The match will stop here and the current score becomes the final result. You can still undo this.','End match',()=>{
+    history.push(clone(m));m.ended=true;m.end=m.last=Date.now();render();openSummary();
+  });
+}
+// Settings popup works on a draft; nothing changes until "Apply"
+let draft=null;
+const same=(x,y)=>KEYS.every(k=>x[k]===y[k]);
+function openSettings(){draft=settings();syncSettings();openModal('settingsBox',$('settingsBox').querySelector('.dialog'))}
+function syncSettings(){
+  $('mode').value=draft.mode;$('lenMode').value=draft.lenMode;$('fmt').value=draft.fmt;$('decider').value=draft.decider;
+  $('lenCustom').hidden=draft.lenMode!=='custom';$('lenVal').textContent=draft.setLen;
+  $('lenMinus').disabled=draft.setLen<=2;$('lenPlus').disabled=draft.setLen>=12;
+  $('fmtCustom').hidden=draft.fmt!=='custom';$('setsVal').textContent=draft.setsWin;
+  $('setsMinus').disabled=draft.setsWin<=1;$('setsPlus').disabled=draft.setsWin>=9;
+  $('bestOf').textContent=draft.setsWin===1?'One set':'Best of '+(2*draft.setsWin-1);
+  $('deciderRow').hidden=draft.setsWin<2;
+  renderRules($('rulesList'),draft);
+  let changed=!same(draft,settings());
+  $('applyBtn').textContent=!changed?'Done':inProgress()?'Apply & restart':'Apply';
+  $('resetBtn').textContent=changed&&inProgress()?'Discard changes':'Reset match';
+}
+function applySettings(){
+  if(same(draft,settings())){closeModal('settingsBox');return}
+  const go=()=>{m=Object.assign(fresh(),draft);history=[];closeModal('settingsBox');render()};
+  if(inProgress())askConfirm('Apply new settings?','The new settings start a new match, so the current score — points, games and sets — will be deleted. This can’t be undone.','Apply & reset',go);
+  else go();
+}
+function resetFromSettings(){
+  if(!same(draft,settings())&&inProgress()){draft=settings();syncSettings();return}  // "Discard changes"
+  reset();
+}
+$('mode').addEventListener('change',()=>{draft.mode=$('mode').value;syncSettings()});
+$('lenMode').addEventListener('change',()=>{let v=$('lenMode').value;draft.lenMode=v;if(v!=='custom')draft.setLen=+v;syncSettings()});
+$('fmt').addEventListener('change',()=>{let v=$('fmt').value;if(v==='custom'&&draft.fmt!=='custom'){draft.setsWin=kOf(draft);draft.decider=decOf(draft)}draft.fmt=v;syncSettings()});
+$('decider').addEventListener('change',()=>{draft.decider=$('decider').value;syncSettings()});
+const step=(k,d,lo,hi)=>{draft[k]=Math.min(hi,Math.max(lo,draft[k]+d));syncSettings()};
+$('lenMinus').addEventListener('click',()=>step('setLen',-1,2,12));$('lenPlus').addEventListener('click',()=>step('setLen',1,2,12));
+$('setsMinus').addEventListener('click',()=>step('setsWin',-1,1,9));$('setsPlus').addEventListener('click',()=>step('setsWin',1,1,9));
+
+// ---------- Rules description ----------
+function rulesFor(st){
+  let k=kOf(st),d=decOf(st),L=st.setLen,r=[];
+  r.push(['Match',k===1?'One set':'Best of '+(2*k-1)+' sets — first to '+k+' sets wins']);
+  r.push(['Each set','First to '+L+' games, with a 2-game lead']);
+  r.push(['Tie-break','At '+L+'–'+L+': first to 7 points, with a 2-point lead']);
+  if(k>1)r.push(['Deciding set (at '+(k-1)+'–'+(k-1)+')',{full:'Normal set with tie-break',noTB:'Normal set, no tie-break — play on until 2 games ahead',stb10:'Super tie-break instead: first to 10 points, with a 2-point lead',mtb7:'Tie-break instead: first to 7 points, with a 2-point lead'}[d]]);
+  r.push(['At deuce (40–40)',st.mode==='gold'?'Golden point — the next point wins the game':'Advantage — win 2 points in a row']);
+  return r;
+}
+function renderRules(dl,st){dl.textContent='';rulesFor(st).forEach(([t,v])=>{let a=document.createElement('dt'),b=document.createElement('dd');a.textContent=t;b.textContent=v;dl.append(a,b)})}
+function chips(){
+  let k=setsToWin(),d=DEC(),c=[k===1?'One set':'Best of '+(2*k-1)+' sets',m.setLen+'-game sets'];
+  if(k>1&&d!=='full')c.push({noTB:'No tie-break in deciding set',stb10:'Super tie-break decides',mtb7:'Tie-break to 7 decides'}[d]);
+  c.push(m.mode==='gold'?'Golden point':'Advantage');
+  return c;
+}
+
+// ---------- Set scores (US first) ----------
+const D=' – ';
+function setRows(){
+  let rows=m.done.map((d,k)=>d.kind!=='set'
+    ?{name:d.kind==='stb'?'Super tie-break':'Match tie-break',a:d.tb[0],b:d.tb[1],tb:null}
+    :{name:'Set '+(k+1),a:d.g[0],b:d.g[1],tb:d.tb});
+  if(!won()&&(m.g.some(Boolean)||m.p.some(Boolean))){
+    let tag=m.ended?' (unfinished)':' (in progress)';
+    rows.push(matchTB()
+      ?{name:(DEC()==='stb10'?'Super tie-break':'Match tie-break')+tag,a:m.p[0],b:m.p[1],tb:null,live:true}
+      :{name:'Set '+(m.done.length+1)+tag,a:m.g[0],b:m.g[1],tb:setTB()&&m.p.some(Boolean)?m.p.slice():null,live:true});
+  }
+  return rows;
+}
+function rowText(r){return r.a+D+r.b+(r.tb?' ('+r.tb.join(D)+')':'')}
+function fmtDuration(){
+  if(!m.start)return '';
+  let mins=Math.max(1,Math.round(((m.end||Date.now())-m.start)/60000));
+  return mins<60?mins+' min':Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
+}
+function leader(){
+  for(const k of ['s','g','p'])if(m[k][0]!==m[k][1])return m[k][0]>m[k][1]?0:1;
+  return -1;
+}
+function resultLine(){
+  if(won()){let w=winner();return TEAM[w]+' win '+m.s[w]+'–'+m.s[1-w]}
+  if(m.ended){let l=leader();return 'Ended early · '+(l<0?'level':TEAM[l]+' ahead')+' · sets '+m.s.join('–')}
+  return 'Sets: '+m.s.join(D);
+}
+function scoresText(){
+  const who=i=>TEAM[i]+(playersOf(i)?' ('+playersOf(i)+')':'');
+  let lines=['Padel · '+who(0)+' vs '+who(1)];
+  setRows().forEach(r=>lines.push(r.name+': '+rowText(r)));
+  lines.push('Result: '+resultLine());
+  if(m.tot.some(Boolean))lines.push('Points won: '+m.tot.join(D));
+  if(done()&&m.start)lines.push('Duration: '+fmtDuration());
+  return lines.join('\n');
+}
+function renderScores(){
+  let rows=setRows(),ul=$('setlist');ul.textContent='';
+  rows.forEach(r=>{let li=document.createElement('li');if(r.live)li.className='live';
+    let n=document.createElement('span');n.textContent=r.name;
+    let s=document.createElement('span');s.className='num';s.textContent=r.a+D+r.b+(r.tb?' ':'');
+    if(r.tb){let t=document.createElement('span');t.className='tbs';t.textContent='('+r.tb.join(D)+')';s.appendChild(t)}
+    li.append(n,s);ul.appendChild(li)});
+  $('noScores').hidden=rows.length>0;
+  $('copy').disabled=!rows.length;
+  $('scoresCount').textContent=m.done.length?m.done.length+(m.done.length===1?' set':' sets'):'';
+}
+
+// ---------- Copy ----------
+function fallbackCopy(text){let ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+function copyScores(btn){
+  let text=scoresText();
+  const show=ok=>{btn.textContent=ok?'Copied ✓':'Couldn’t copy';clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent='Copy scores'},2000)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>show(true),()=>show(fallbackCopy(text)));
+  else show(fallbackCopy(text));
+}
+
+// ---------- Summary popup ----------
+function openSummary(){
+  let w=winner(),t=$('sumTitle');
+  t.className='result'+(w===0?' a':w===1?' b':'');
+  if(w>=0)t.textContent=TEAM[w]+' win the match!';
+  else t.textContent='Match ended early';
+  let sub=[];
+  if(w>=0)sub.push(m.s[w]+'–'+m.s[1-w]+' in sets');
+  else{let l=leader();sub.push(l<0?'Level when stopped':TEAM[l]+' were ahead · sets '+m.s.join('–'))}
+  if(m.start)sub.push(fmtDuration());
+  $('sumSub').textContent=sub.join(' · ');
+  let tb=$('sumRows');tb.textContent='';
+  const addRow=(name,a,b,ta,tbv,cls)=>{
+    let tr=document.createElement('tr');if(cls)tr.className=cls;
+    let th=document.createElement('td');th.textContent=name;tr.appendChild(th);
+    [a,b].forEach((v,k)=>{let td=document.createElement('td');td.textContent=v;
+      if(ta!==null&&ta!==undefined&&v!==''&&((k===0&&a>b)||(k===1&&b>a)))td.className='win';
+      if(tbv){let s=document.createElement('sup');s.textContent='('+tbv[k]+')';td.appendChild(s)}
+      tr.appendChild(td)});
+    tb.appendChild(tr);
+  };
+  setRows().forEach(r=>addRow(r.name,r.a,r.b,r.live?null:true,r.tb,r.live?'unf':''));
+  if(m.tot.some(Boolean)){
+    let ga=0,gb=0;m.done.forEach(d=>{if(d.g){ga+=d.g[0];gb+=d.g[1]}});ga+=m.g[0];gb+=m.g[1];
+    addRow('Games won',ga,gb,null,null,'');
+    addRow('Points won',m.tot[0],m.tot[1],null,null,'');
+  }
+  openModal('summaryBox',$('sumNew'));
+  if(w>=0&&celebrate){celebrate=false;confetti(w)}
+}
+
+// ---------- Display ----------
+function label(i){let n=m.p[i],o=m.p[1-i];if(tb())return n;if(n>=3&&o>=3)return n>o?'AD':'40';return [0,15,30,40][Math.min(n,3)]}
+function statusText(){
+  if(won())return TEAM[winner()]+' win the match!';
+  if(m.ended)return 'Match ended early';
+  if(matchTB())return (DEC()==='stb10'?'Super tie-break':'Match tie-break')+' · first to '+tbTarget()+', win by 2';
+  if(setTB())return 'Tie-break · first to 7, win by 2';
+  if(m.p[0]>=3&&m.p[1]>=3&&m.p[0]===m.p[1])return m.mode==='gold'?'Golden point':'Deuce';
+  if(m.p[0]>=3&&m.p[1]>=3)return 'Advantage '+TEAM[m.p[0]>m.p[1]?0:1];
+  if(deciding()&&DEC()==='noTB'&&m.g[0]>=m.setLen-1&&m.g[1]>=m.setLen-1)return 'Deciding set · no tie-break, win by 2 games';
+  return 'Ready · Tap a team to score';
+}
+function segs(el,n,fill){
+  let prev=+el.dataset.fill||0,sameBar=+el.dataset.n===n;
+  el.textContent='';for(let k=0;k<n;k++){let s=document.createElement('div');s.className='seg'+(k<fill?' on':'');el.appendChild(s)}
+  // Newly won block sweeps outward from the centre, with a brief flash
+  if(animateNext&&sameBar&&fill>prev&&!reduceMotion())
+    for(let k=prev;k<fill;k++)el.children[k].animate([{transform:'scaleX(0)',filter:'brightness(1)'},{transform:'scaleX(1)',filter:'brightness(1.7)',offset:.55},{transform:'scaleX(1)',filter:'brightness(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  el.dataset.fill=fill;el.dataset.n=n;
+}
+// Deuce / golden point: status glows once each time it's reached
+let lastStatus='';
+function setStatus(t){
+  let el=$('status');el.textContent=t;
+  el.classList.toggle('gold',t==='Golden point');el.classList.toggle('deuce',t==='Deuce');
+  if(animateNext&&t!==lastStatus&&(t==='Deuce'||t==='Golden point')&&!reduceMotion()){
+    let c=t==='Golden point'?'245,197,66':'220,227,235';
+    el.animate([{background:'rgba('+c+',.32)',boxShadow:'0 0 0 0 rgba('+c+',.55)',transform:'scale(1.08)'},{background:'rgba('+c+',.12)',boxShadow:'0 0 0 10px rgba('+c+',0)',transform:'scale(1)',offset:.5},{background:'rgba('+c+',0)',boxShadow:'0 0 0 0 rgba('+c+',0)',transform:'scale(1)'}],{duration:900,easing:'ease-out'});
+  }
+  lastStatus=t;
+}
+function pips(el,i){el.textContent='';if(setsToWin()>5){let t=document.createElement('span');t.className='setsTxt';t.textContent=m.s[i]+'/'+setsToWin();el.appendChild(t);return}for(let k=0;k<setsToWin();k++){let s=document.createElement('i');s.className='pip'+(k<m.s[i]?' on':'');el.appendChild(s)}}
+function render(){
+  $('pa').textContent=label(0);$('pb').textContent=label(1);
+  pips($('sa'),0);pips($('sb'),1);
+  // Games panel + split bar (in a match tie-break the bar tracks points instead)
+  let gp=document.querySelector('.games'),inTB=tb()&&!done(),wasTB=gp.classList.contains('tb');
+  gp.classList.toggle('tb',inTB);
+  // Advantage (AD) in a normal game: a ball marks the team on advantage
+  let lead=!done()&&!tb()&&m.p[0]>=3&&m.p[1]>=3&&m.p[0]!==m.p[1]?(m.p[0]>m.p[1]?0:1):-1;
+  ['balla','cballa'].forEach(id=>$(id).classList.toggle('on',lead===0));['ballb','cballb'].forEach(id=>$(id).classList.toggle('on',lead===1));
+  if(inTB&&!wasTB&&animateNext&&!reduceMotion())gp.animate([{boxShadow:'0 0 0 2px rgba(227,245,59,.9),0 0 40px rgba(227,245,59,.45)'},{boxShadow:'0 0 0 2px rgba(227,245,59,.45),0 0 24px rgba(227,245,59,.16)'}],{duration:900,easing:'ease-out'});
+  if(matchTB()){
+    let T=tbTarget();$('ga').textContent=m.p[0];$('gb').textContent=m.p[1];
+    $('glabel').textContent=(DEC()==='stb10'?'SUPER TIE-BREAK':'MATCH TIE-BREAK')+' · TO '+T;
+    segs($('barA'),T,m.p[0]);segs($('barB'),T,m.p[1]);
+  }else{
+    let L=m.setLen,g=won()&&m.done.length?m.done[m.done.length-1].g||m.g:m.g;
+    $('ga').textContent=g[0];$('gb').textContent=g[1];
+    $('glabel').textContent=setTB()?'GAMES · TIE-BREAK':done()?'GAMES · LAST SET':'GAMES · SET '+(m.s[0]+m.s[1]+1);
+    segs($('barA'),L,Math.min(g[0],L));segs($('barB'),L,Math.min(g[1],L));
+  }
+  $('set').textContent=done()?(m.ended&&!won()?'MATCH ENDED':'MATCH COMPLETE'):matchTB()?(DEC()==='stb10'?'SUPER TIE-BREAK':'MATCH TIE-BREAK'):'SET '+(m.s[0]+m.s[1]+1);
+  setStatus(statusText());
+  $('a').disabled=$('b').disabled=done();
+  [0,1].forEach(i=>{let id='ab'[i];$(id).setAttribute('aria-label',TEAM[i]+': '+label(i)+', '+m.s[i]+' sets. Award point to '+TEAM[i]);
+    $('n'+id).textContent=TEAM[i];$('pl'+id).textContent=playersOf(i);$('th'+'AB'[i]).textContent=TEAM[i];$('edit'+'AB'[i]).setAttribute('aria-label','Edit '+TEAM[i]+' names')});
+  $('undo').disabled=!history.length;
+  $('endBtn').textContent=done()?'Match summary':'End match';
+  $('endBtn').disabled=!done()&&!inProgress();
+  let fc=$('footer');fc.textContent='';chips().forEach(t=>{let c=document.createElement('span');c.className='chip';c.textContent=t;fc.appendChild(c)});
+  renderScores();
+  animateNext=false;
+  save();
+}
+
+// ---------- Rules info ----------
+function openRules(){renderRules($('rulesInfo'),settings());openModal('rulesBox',$('rulesBox').querySelector('.dialog'))}
+
+// ---------- Team editor ----------
+let editing=-1;
+function counter(inp,out,max){let n=inp.value.length;out.textContent=n+'/'+max;out.classList.toggle('full',n>=max)}
+function openTeam(i){
+  editing=i;$('teamTitle').textContent='Edit team '+(i+1);
+  $('tName').value=teams[i].name;$('tP1').value=teams[i].players[0];$('tP2').value=teams[i].players[1];
+  updCounts();openModal('teamBox',$('tName'));$('tName').select();
+}
+function updCounts(){
+  counter($('tName'),$('cName'),NAME_MAX);counter($('tP1'),$('cP1'),PLAYER_MAX);counter($('tP2'),$('cP2'),PLAYER_MAX);
+  // Reset is only useful when the form differs from the defaults
+  let d=DEFAULT_TEAMS[editing]||DEFAULT_TEAMS[0];
+  $('teamReset').textContent='Reset names (back to '+d.name+')';
+  $('teamReset').disabled=$('tName').value.trim()===d.name&&!$('tP1').value.trim()&&!$('tP2').value.trim();
+}
+// Fills the form with the defaults; nothing is saved until "Save", so Cancel still undoes it
+function resetTeamForm(){let d=DEFAULT_TEAMS[editing];$('tName').value=d.name;$('tP1').value='';$('tP2').value='';updCounts();$('teamSave').focus()}
+function saveTeam(){
+  let i=editing;if(i<0)return;
+  let clean=v=>v.replace(/\s+/g,' ').trim();
+  teams[i]={name:clean($('tName').value).slice(0,NAME_MAX)||DEFAULT_TEAMS[i].name,players:[clean($('tP1').value).slice(0,PLAYER_MAX),clean($('tP2').value).slice(0,PLAYER_MAX)]};
+  saveTeams();closeModal('teamBox');editing=-1;render();
+}
+['tName','tP1','tP2'].forEach(id=>{$(id).addEventListener('input',updCounts);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveTeam()}})});
+
+// ---------- Score bump: the scoring team's number pops when it changes ----------
+function bump(i){
+  if(reduceMotion())return;
+  let el=layout==='flat'?$('ab'[i]).querySelector('.seven'):$('p'+'ab'[i]);
+  el.getAnimations().forEach(a=>a.cancel());
+  el.animate([{transform:'scale(1)'},{transform:'scale(1.22)',offset:.35},{transform:'scale(.97)',offset:.7},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+}
+
+// ---------- Golden point won: card flashes gold with a shine ----------
+function goldFlash(i){
+  let el=$('ab'[i]);
+  el.querySelectorAll('.goldTag').forEach(t=>t.remove());
+  clearTimeout(el._gold);el.classList.remove('golden');void el.offsetWidth;   // restart if it happens twice quickly
+  el.classList.add('golden');el.parentElement.classList.add('goldWrap');
+  let tag=document.createElement('span');tag.className='goldTag';tag.textContent='★ GOLDEN POINT';el.appendChild(tag);
+  el._gold=setTimeout(()=>{el.classList.remove('golden');el.parentElement.classList.remove('goldWrap');tag.remove()},reduceMotion()?1200:1300);
+}
+
+// ---------- Match-win confetti (team colours, ~1.5 s, behind the summary) ----------
+function confetti(w){
+  if(reduceMotion())return;
+  let cv=$('confetti'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;let ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  let cols=THEME_FX[theme].conf[w].concat(['#ffffff','#e3f53b']);
+  // Burst up and outward from the top edge of the summary card
+  let dr=$('summaryBox').querySelector('.dialog').getBoundingClientRect(),ox=dr.left+dr.width/2,oy=dr.top+10,parts=[];
+  for(let k=0;k<120;k++){let a=-Math.PI/2+(Math.random()-.5)*2.6,v=7+Math.random()*9;
+    parts.push({x:ox+(Math.random()-.5)*dr.width*.6,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,w:7+Math.random()*7,h:5+Math.random()*4,c:cols[k%cols.length]})}
+  for(let k=0;k<12;k++){let a=-Math.PI/2+(Math.random()-.5)*2.2,v=8+Math.random()*7;
+    parts.push({ball:true,x:ox+(Math.random()-.5)*dr.width*.5,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.25,w:7+Math.random()*4})}
+  let t0=performance.now(),D=1700;
+  (function frame(t){
+    let e=t-t0;ctx.clearRect(0,0,W,H);if(e>D||$('summaryBox').hidden){ctx.clearRect(0,0,W,H);return}
+    let fade=e>D*.65?1-(e-D*.65)/(D*.35):1;
+    parts.forEach(p=>{p.vy+=p.ball?.36:.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.globalAlpha=fade;ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      if(p.ball){   // padel ball: yellow-green with two white seams
+        let R=p.w;ctx.fillStyle='#e3f53b';ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1.2,R*.16);
+        ctx.beginPath();ctx.arc(-R*1.25,0,R*.95,-.95,.95);ctx.stroke();
+        ctx.beginPath();ctx.arc(R*1.25,0,R*.95,Math.PI-.95,Math.PI+.95);ctx.stroke();
+      }else{ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)))}
+      ctx.restore()});
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+// ---------- Set-win animation: racket smashes the ball into the opponent's box ----------
+(function makeHoles(){let g=$('fxHoles'),h='';
+  for(let y=20;y<=86;y+=11)for(let x=14;x<=86;x+=11){
+    let dx=(x-50)/44,dy=(y-52)/48;if(dx*dx+dy*dy<.78)h+='<circle cx="'+x+'" cy="'+y+'" r="2.6"/>'}
+  g.innerHTML=h})();
+const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fxTimer=null;
+function playSetFx(w){
+  let fx=$('fx'),l=1-w,last=m.done[m.done.length-1];
+  // Banner text (winner's score first)
+  let n=m.done.length,score;
+  if(last.kind!=='set')score=last.tb[w]+'–'+last.tb[l];
+  else score=last.g[w]+'–'+last.g[l]+(last.tb?' ('+last.tb[w]+'–'+last.tb[l]+')':'');
+  $('fxL1').textContent=won()?'Game, set & match':last.kind==='stb'?'Super tie-break':last.kind==='mtb'?'Match tie-break':'Set '+n;
+  $('fxL2').textContent=TEAM[w];$('fxL2').style.color=teamColor(w);
+  $('fxL3').textContent=score;
+  document.getAnimations&&fx.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  clearTimeout(fxTimer);fx.hidden=false;
+  let rw=$('ab'[w]).getBoundingClientRect(),rl=$('ab'[l]).getBoundingClientRect(),rt=document.querySelector('.teams').getBoundingClientRect();
+  let banner=$('fxBanner');banner.style.top=(rt.top+rt.height/2)+'px';
+  if(reduceMotion()){
+    banner.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:1400,fill:'both'});
+    fxTimer=setTimeout(()=>{fx.hidden=true},1400);return 1400;
+  }
+  let dir=w===0?1:-1,col=teamColor(w);
+  $('fxHead').setAttribute('fill',col);$('fxHead').setAttribute('stroke',THEME_FX[theme].edge[w]);
+  // Racket pivots on its handle near the bottom of the winner's card
+  let px=rw.left+rw.width/2-dir*rw.width*.18,py=rw.bottom-26;
+  let r=$('fxRacket');r.style.left=(px-32)+'px';r.style.top=(py-109)+'px';
+  const S=a=>'scaleX('+dir+') rotate('+a+'deg)';
+  r.animate([{transform:S(-75),opacity:0},{transform:S(-75),opacity:1,offset:.18},{transform:S(0),opacity:1,offset:.42,easing:'ease-out'},{transform:S(28),opacity:1,offset:.6},{transform:S(32),opacity:0}],{duration:760,easing:'cubic-bezier(.5,0,.2,1)',fill:'both'});
+  // Ball leaves the strings at contact and flies fast in a low arc
+  let sx=px,sy=py-76,ex=rl.left+rl.width/2,ey=rl.top+rl.height*.55,mx=(sx+ex)/2,my=Math.min(sy,ey)-45;
+  const T=(x,y,k)=>'translate('+x+'px,'+y+'px) scale('+k+')';
+  $('fxBall').animate([{transform:T(sx,sy,.7),opacity:0},{transform:T(sx,sy,.7),opacity:1,offset:.02},{transform:T(mx,my,1.15),opacity:1,offset:.5},{transform:T(ex,ey,1),opacity:1,offset:.97},{transform:T(ex,ey,1.3),opacity:0}],{duration:240,delay:315,easing:'cubic-bezier(.4,0,.9,.6)',fill:'both'});
+  // Impact: ring + a small knock on the opponent's card
+  $('fxRing').animate([{transform:T(ex,ey,.2),opacity:0},{transform:T(ex,ey,.2),opacity:1,offset:.02},{transform:T(ex,ey,2.6),opacity:0}],{duration:480,delay:550,easing:'ease-out',fill:'both'});
+  $('ab'[l]).animate([{transform:'translateX(0)'},{transform:'translateX('+(dir*9)+'px) rotate('+(dir*1.5)+'deg)'},{transform:'translateX('+(-dir*4)+'px)'},{transform:'translateX(0)'}],{duration:320,delay:550,easing:'ease-out'});
+  banner.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.18},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.82},{opacity:0,transform:'translate(-50%,-50%) scale(.97)'}],{duration:1150,delay:650,easing:'ease-out',fill:'both'});
+  fxTimer=setTimeout(()=>{fx.hidden=true},1850);
+  return 1850;
+}
+
+// ---------- Wiring ----------
+$('a').addEventListener('click',()=>awardPoint(0));
+$('b').addEventListener('click',()=>awardPoint(1));
+$('undo').addEventListener('click',undo);
+$('endBtn').addEventListener('click',endMatch);
+$('openSettings').addEventListener('click',openSettings);
+$('footer').addEventListener('click',openRules);
+$('openRules').addEventListener('click',openRules);
+$('rulesClose').addEventListener('click',()=>closeModal('rulesBox'));
+$('rulesSettings').addEventListener('click',()=>{closeModal('rulesBox');openSettings()});
+$('editA').addEventListener('click',()=>openTeam(0));
+$('editB').addEventListener('click',()=>openTeam(1));
+$('teamSave').addEventListener('click',saveTeam);
+$('teamReset').addEventListener('click',resetTeamForm);
+$('teamCancel').addEventListener('click',()=>closeModal('teamBox'));
+$('applyBtn').addEventListener('click',applySettings);
+$('resetBtn').addEventListener('click',resetFromSettings);
+$('copy').addEventListener('click',()=>copyScores($('copy')));
+$('sumCopy').addEventListener('click',()=>copyScores($('sumCopy')));
+$('sumNew').addEventListener('click',reset);
+$('sumClose').addEventListener('click',()=>closeModal('summaryBox'));
+// ---------- Colour theme (a display preference: saved separately, never resets the match) ----------
+const THEME_FX={
+  classic:{conf:[['#78e7ce','#b5f3e4','#3fbf9f'],['#ffc078','#ffd9a8','#e8954a']],edge:['#2e8f7b','#a8692a']},
+  pop:{conf:[['#c6ff00','#e4ff7a','#8fcc00'],['#ff3d8b','#ff8fbb','#d81b6a']],edge:['#7a9c00','#b3125a']}
+};
+let theme='classic';
+const teamColor=i=>getComputedStyle(document.body).getPropertyValue(i?'--cb':'--ca').trim();
+function setTheme(t){
+  theme=THEME_FX[t]?t:'classic';document.body.dataset.theme=theme;
+  document.querySelectorAll('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeBtn===theme)));
+  try{localStorage.setItem('padel-theme',theme)}catch(e){}
+}
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeBtn)));
+try{setTheme(localStorage.getItem('padel-theme')||'classic')}catch(e){setTheme('classic')}
+
+// ---------- Court branch: split-flap score boards ----------
+function updateFlaps(){
+  [0,1].forEach(i=>{
+    let t=String(label(i)),ch=t.length>=2?t.slice(-2).split(''):[' ',t],
+        flaps=$('ab'[i]).querySelectorAll('.flap');
+    flaps.forEach((fl,k)=>{
+      let sp=fl.firstElementChild,c=ch[k]===' '?'':ch[k];
+      // Compare with the character this flap is heading to, not what's on screen mid-flip
+      let target=fl.dataset.t!==undefined?fl.dataset.t:sp.textContent;
+      if(target===c)return;
+      fl.dataset.t=c;
+      fl.getAnimations().forEach(a=>{a.onfinish=null;a.cancel()});
+      if(reduceMotion()||!fl.isConnected){sp.textContent=c;return}
+      // flip down: old character folds away, new one falls into place
+      let a1=fl.animate([{transform:'perspective(320px) rotateX(0)'},{transform:'perspective(320px) rotateX(88deg)'}],{duration:110,delay:k*45,easing:'ease-in',fill:'forwards'});
+      a1.onfinish=()=>{sp.textContent=fl.dataset.t;a1.cancel();fl.animate([{transform:'perspective(320px) rotateX(-88deg)'},{transform:'perspective(320px) rotateX(0)'}],{duration:150,easing:'cubic-bezier(.2,1.4,.4,1)'})};
+    });
+  });
+}
+// ---------- Seven-segment digits (drawn from segments, works offline) ----------
+const SEG_PATHS={  // 60x100 cell, bevelled segments
+  a:'M10 4h40l-6 8H16z', b:'M52 6v40l-5 4-6-6V14z', c:'M52 54v40l-6-8V56l6-6z', d:'M10 96h40l-6-8H16z',
+  e:'M8 54v40l6-8V56l-6-6z', f:'M8 6v40l5 4 6-6V14z', g:'M12 50l6-5h24l6 5-6 5H18z'};
+const SEG_ON={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','A':'abcefg','D':'bcdeg',' ':''};
+function sevenSVG(ch){
+  let on=SEG_ON[ch]||'',p='';
+  for(const k in SEG_PATHS)p+='<path class="'+(on.includes(k)?'on':'off')+'" d="'+SEG_PATHS[k]+'"/>';
+  return '<svg viewBox="0 0 60 100">'+p+'</svg>';
+}
+function updateSeven(){
+  [0,1].forEach(i=>{
+    let t=String(label(i)).toUpperCase(),ch=t.length>=2?t.split(''):[' ',t],el=$('ab'[i]).querySelector('.seven');
+    let key=ch.join('');if(el.dataset.v===key)return;
+    el.innerHTML=ch.map(sevenSVG).join('');el.dataset.v=key;
+  });
+}
+
+// ---------- Serve tracking ----------
+// Each game is one serving turn; rotation of the four players is
+// [first team P1, other team P1, first team P2, other team P2].
+// In a tie-break the first turn is 1 point, then 2 points each; the tie-break
+// counts as one game, so the next set starts with the team that received first.
+function gamesPlayed(){
+  let n=0;m.done.forEach(d=>{n+=d.g?d.g[0]+d.g[1]:1});
+  return n+m.g[0]+m.g[1];
+}
+function serveInfo(){
+  if(done())return null;
+  let T=gamesPlayed();
+  if(tb())T+=Math.ceil((m.p[0]+m.p[1])/2);
+  let r=T%4;
+  let team=r%2===0?m.server0:1-m.server0,ord=(m.order||[0,0])[team]||0;
+  return {team,player:(r<2?0:1)^ord};
+}
+function updateServe(){
+  let sv=serveInfo();
+  [0,1].forEach(i=>{
+    let btn=$('ab'[i]),on=!!sv&&sv.team===i;
+    btn.classList.toggle('serving',on);
+    if(on){let nm=teams[i].players[sv.player];btn.querySelector('.stxt').textContent=nm?'SERVING · '+nm:'SERVING'}
+  });
+  // Correcting the server is offered at the start of a game (not mid-tie-break)
+  let canFix=!!sv&&!tb()&&!m.p.some(Boolean);
+  $('swapServe').hidden=!canFix;$('swapPartner').hidden=true;
+  if(canFix){
+    let other=1-sv.team;
+    $('swapServe').textContent='⇄ '+TEAM[other]+' to serve';
+    let partner=teams[sv.team].players[1-sv.player];
+    // Partner switch only makes sense once both players are named
+    if(partner&&teams[sv.team].players[sv.player]){$('swapPartner').hidden=false;$('swapPartner').textContent='⇅ '+partner+' to serve'}
+  }
+}
+function serveLabel(sv){let nm=teams[sv.team].players[sv.player];return nm?nm+' ('+TEAM[sv.team]+') to serve':TEAM[sv.team]+' to serve'}
+// Both corrections rewrite the history too, so Undo keeps the corrected order
+$('swapServe').addEventListener('click',()=>{
+  m.server0=1-m.server0;history.forEach(h=>{h.server0=1-(h.server0||0)});
+  render();toast(serveLabel(serveInfo()));
+});
+$('swapPartner').addEventListener('click',()=>{
+  let t=serveInfo().team;
+  const flip=x=>{x.order=(x.order||[0,0]).slice();x.order[t]=1-(x.order[t]||0)};
+  flip(m);history.forEach(flip);
+  render();toast(serveLabel(serveInfo()));
+});
+$('swapPlayers').addEventListener('click',()=>{let a=$('tP1').value;$('tP1').value=$('tP2').value;$('tP2').value=a;updCounts()});
+
+const _baseRender=render;
+render=function(){_baseRender();updateFlaps();updateSeven();updateServe()};
+
+// ---------- Layout: Standard cards, realistic Court, or Flat court (display preference) ----------
+let layout='standard';
+function setLayout(l){
+  layout=['standard','court','flat'].includes(l)?l:'standard';
+  let bc=document.body.classList;bc.toggle('courtish',layout!=='standard');bc.toggle('skeuo',layout==='court');bc.toggle('flat',layout==='flat');
+  document.querySelectorAll('[data-layout-btn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layoutBtn===layout)));
+  try{localStorage.setItem('padel-layout',layout)}catch(e){}
+}
+document.querySelectorAll('[data-layout-btn]').forEach(b=>b.addEventListener('click',()=>setLayout(b.dataset.layoutBtn)));
+try{setLayout(localStorage.getItem('padel-layout')||'standard')}catch(e){setLayout('standard')}
+
+// ---------- Opening the page ----------
+const OLD_AFTER=3*3600e3;   // an unfinished match untouched for 3 h counts as "old"
+function ago(ms){
+  let mins=Math.round(ms/60000),h=Math.round(ms/3600e3),d=Math.round(ms/86400e3);
+  if(mins<60)return mins+' min ago';if(h<24)return h+(h===1?' hour':' hours')+' ago';if(d===1)return 'yesterday';return d+' days ago';
+}
+let toastTimer;
+function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+function matchLine(){
+  let parts=['Sets '+m.s.join('–')];
+  if(matchTB())parts.push((DEC()==='stb10'?'super tie-break ':'tie-break ')+m.p.join('–'));
+  else parts.push('games '+m.g.join('–')+' in set '+(m.s[0]+m.s[1]+1));
+  return parts.join(' · ');
+}
+// First visit
+function finishWelcome(start){
+  if(start){
+    let a=$('wA').value.replace(/\s+/g,' ').trim(),b=$('wB').value.replace(/\s+/g,' ').trim();
+    if(a)teams[0].name=a.slice(0,NAME_MAX);if(b)teams[1].name=b.slice(0,NAME_MAX);saveTeams();
+    m=Object.assign(fresh(),settings(),{fmt:$('wFmt').value,mode:$('wMode').value});history=[];
+  }
+  try{localStorage.setItem('padel-seen','1')}catch(e){}
+  closeModal('welcomeBox');render();
+}
+$('welSkip').addEventListener('click',()=>finishWelcome(false));
+$('welStart').addEventListener('click',()=>finishWelcome(true));
+['wA','wB'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishWelcome(true)}}));
+// Old unfinished match
+function continueOld(){closeModal('oldBox');m.last=Date.now();render();toast('Match resumed · '+matchLine())}
+$('oldContinue').addEventListener('click',continueOld);
+$('oldNew').addEventListener('click',()=>{closeModal('oldBox');newMatch();toast('New match · '+chips().join(' · '))});
+
+(function onOpen(){
+  let seen=false;try{seen=!!(localStorage.getItem('padel-seen')||localStorage.getItem('padel-v1')||localStorage.getItem('padel-teams'))}catch(e){seen=true}
+  let last=m.last||m.end||m.start;
+  if(done()&&last&&Date.now()-last>OLD_AFTER){m=Object.assign(fresh(),settings());history=[]}   // finished long ago: fresh board
+  render();
+  if(!seen){openModal('welcomeBox',$('wA'));return}
+  try{localStorage.setItem('padel-seen','1')}catch(e){}
+  if(!inProgress()||done())return;
+  if(last&&Date.now()-last>OLD_AFTER){
+    $('oldWhen').textContent='This match was last played '+ago(Date.now()-last)+'.';
+    $('oldVs').textContent=TEAM[0]+' vs '+TEAM[1];
+    $('oldMeta').textContent=matchLine()+' · points '+label(0)+'–'+label(1);
+    openModal('oldBox',$('oldNew'));
+  }else toast('Match resumed · '+matchLine());
+})();
+</script></html>
