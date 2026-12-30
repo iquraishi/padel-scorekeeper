@@ -7,3 +7,9 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Pick up new Supabase details straight away after editing sync-config.js.
+[[headers]]
+  for = "/sync-config.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

@@ -331,12 +331,33 @@ h1.brand img{height:30px;width:auto;display:block}
 body.skeuo .cm h1.brand{background:#0b0f15;padding:7px 10px;border-radius:8px;box-shadow:inset 0 2px 4px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.6)}
 body.skeuo .cm h1.brand img{height:22px}
 @media (max-width:360px){h1.brand img{height:24px}}
+
+/* Play together */
+.shareBtn{position:relative}
+.liveDot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:transparent;box-shadow:0 0 0 2px transparent;transition:background .2s}
+.shareBtn.live .liveDot{background:#3ddc84;box-shadow:0 0 0 2px #101419,0 0 8px #3ddc84}
+.shareBtn.connecting .liveDot,.shareBtn.offline .liveDot{background:#ffb347;box-shadow:0 0 0 2px #101419}
+body.skeuo .cm .shareBtn .liveDot{box-shadow:0 0 0 2px #c9cfd6}
+.wideBtn{width:100%}
+.orLine{display:flex;align-items:center;gap:10px;color:#7d8894;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 12px}
+.orLine::before,.orLine::after{content:'';flex:1;height:1px;background:#2c3540}
+.joinRow{display:grid;grid-template-columns:1fr auto;gap:10px}
+.joinRow input{margin:0;text-transform:uppercase;letter-spacing:.3em;font-weight:700;text-align:center}
+.syncErr{color:#ff8a80;font-size:14px;min-height:20px;margin:10px 0 0}
+.syncNote{background:#2a2312;color:#ffd58a;border-radius:12px;padding:10px 12px;font-size:14px}
+.codeBig{font:800 40px/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.22em;text-align:center;padding:18px 0 14px;margin:0 0 6px;background:#141a21;border-radius:14px;color:#f4f6f8;user-select:all}
+.syncState{display:flex;align-items:center;justify-content:center;gap:8px;color:#c3ccd6;font-size:14px;margin:0 0 16px}
+.stateDot{width:9px;height:9px;border-radius:50%;background:#ffb347}
+.syncState.live .stateDot{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+#welJoin{margin:0 0 12px}
+@media (max-width:400px){.hright{gap:6px}.icon{width:42px;height:42px}body.skeuo .cm .icon{width:36px;height:36px}body.skeuo .cm .hright{gap:5px}}
 </style>
 <main class="cm">
 <header class="plate">
   <i class="screw" style="left:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
   <h1 class="brand"><img src="data:image/png;base64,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" alt="40ALL"></h1>
   <div class="hright"><small id="set">SET 1</small>
+    <button class="icon shareBtn" id="openShare" aria-label="Play together: share this match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 13.6c2.4-.3 4.3 1.2 4.9 4.4"/></svg><i class="liveDot" aria-hidden="true"></i></button>
     <button class="icon" id="openRules" aria-label="Match rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button>
     <button class="icon" id="openSettings" aria-label="Match settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -452,6 +473,7 @@ body.skeuo .cm h1.brand img{height:22px}
   </select></label>
   <label>Scoring at deuce<select id="wMode"><option value="adv">Advantage</option><option value="gold">Golden point</option></select></label>
   <p class="hintTxt">Player names, mini sets and custom formats are in ⚙ Settings and the ✎ on each team.</p>
+  <button id="welJoin" class="ghost">Have a code? Join a shared match</button>
   <div class="row"><button id="welSkip">Skip</button><button id="welStart" class="primary">Start match</button></div>
 </div></div>
 
@@ -461,6 +483,28 @@ body.skeuo .cm h1.brand img{height:22px}
   <p class="lead" id="oldWhen"></p>
   <div class="oldCard"><div class="vs" id="oldVs"></div><div class="meta" id="oldMeta"></div></div>
   <div class="row"><button id="oldContinue">Continue</button><button id="oldNew" class="primary">Start new match</button></div>
+</div></div>
+
+<!-- Play together (shared sessions) -->
+<div class="overlay" id="shareBox" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div id="shareOff">
+    <h2 id="shareTitle">Play together</h2>
+    <p class="lead">Share this match so everyone can keep score from their own phone. Anyone with the code can add points, undo or change the match.</p>
+    <p class="syncNote" id="notConfigured" hidden>Sharing isn't set up for this copy of 40ALL yet. The README explains how to connect it to Supabase.</p>
+    <button id="startShare" class="primary wideBtn">Start shared match</button>
+    <div class="orLine"><span>or join one</span></div>
+    <div class="joinRow"><input type="text" id="joinCode" maxlength="7" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Match code"><button id="joinBtn">Join</button></div>
+    <p class="syncErr" id="shareErr" role="alert"></p>
+  </div>
+  <div id="shareOn" hidden>
+    <h2>Shared match</h2>
+    <p class="lead">Others can join with this code or the link.</p>
+    <div class="codeBig" id="codeBig" aria-label="Match code"></div>
+    <p class="syncState"><i class="stateDot"></i><span id="syncStateTxt"></span></p>
+    <div class="row"><button id="copyLink">Copy link</button><button id="shareLink">Share…</button></div>
+    <button id="leaveShare" class="ghost" style="margin-top:12px">Leave shared match</button>
+  </div>
+  <button id="shareClose" class="primary wideBtn" style="margin-top:12px">Done</button>
 </div></div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -480,6 +524,7 @@ body.skeuo .cm h1.brand img{height:22px}
   <div id="fxRing"></div>
   <div id="fxBanner"><div class="l1" id="fxL1"></div><div class="l2" id="fxL2"></div><div class="l3" id="fxL3"></div></div>
 </div>
+<script src="sync-config.js"></script>
 <script>
 // ---------- State ----------
 // p points · g games · s sets · done finished sets · tot total points won
@@ -490,7 +535,7 @@ let m=fresh(),history=[];
 try{let x=JSON.parse(localStorage.getItem('padel-v1'));if(x&&x.m&&Array.isArray(x.history)){if(!x.m.lenMode)x.m.lenMode=x.m.setLen===4?'4':'6';m=Object.assign(fresh(),x.m);history=x.history.map(h=>Object.assign(fresh(),h))}}catch(e){}
 const $=id=>document.getElementById(id);
 const clone=x=>JSON.parse(JSON.stringify(x));
-function save(){try{localStorage.setItem('padel-v1',JSON.stringify({m,history}))}catch(e){}}
+function save(){try{localStorage.setItem('padel-v1',JSON.stringify({m,history}))}catch(e){}if(typeof syncAfterSave==='function')syncAfterSave()}
 // Team & player names live outside the match state, so Undo/New match never touch them
 const DEFAULT_TEAMS=[{name:'US',players:['','']},{name:'THEM',players:['','']}];
 const NAME_MAX=12,PLAYER_MAX=16;
@@ -568,10 +613,10 @@ document.addEventListener('keydown',e=>{
     f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus();
   }
 });
-['settingsBox','summaryBox','confirmBox','rulesBox','teamBox','welcomeBox','oldBox'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))dismissTop()}));
+['settingsBox','summaryBox','confirmBox','rulesBox','teamBox','welcomeBox','oldBox','shareBox'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))dismissTop()}));
 
 let onConfirm=null;
-function askConfirm(title,msg,okLabel,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;$('confirmOk').textContent=okLabel;onConfirm=cb;openModal('confirmBox',$('confirmCancel'))}
+function askConfirm(title,msg,okLabel,cb,cancelLabel){$('confirmCancel').textContent=cancelLabel||'Cancel';$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;$('confirmOk').textContent=okLabel;onConfirm=cb;openModal('confirmBox',$('confirmCancel'))}
 function closeConfirm(ok){let cb=onConfirm;onConfirm=null;closeModal('confirmBox');if(ok&&cb)cb()}
 $('confirmOk').addEventListener('click',()=>closeConfirm(true));
 $('confirmCancel').addEventListener('click',()=>closeConfirm(false));
@@ -919,8 +964,8 @@ function playSetFx(w){
 }
 
 // ---------- Wiring ----------
-$('a').addEventListener('click',()=>awardPoint(0));
-$('b').addEventListener('click',()=>awardPoint(1));
+$('a').addEventListener('click',()=>tapTeam(0));
+$('b').addEventListener('click',()=>tapTeam(1));
 $('undo').addEventListener('click',undo);
 $('endBtn').addEventListener('click',endMatch);
 $('openSettings').addEventListener('click',openSettings);
@@ -1054,6 +1099,237 @@ function setLayout(l){
 document.querySelectorAll('[data-layout-btn]').forEach(b=>b.addEventListener('click',()=>setLayout(b.dataset.layoutBtn)));
 try{setLayout(localStorage.getItem('padel-layout')||'standard')}catch(e){setLayout('standard')}
 
+
+// =====================================================================
+//  Play together: shared sessions over Supabase
+// =====================================================================
+//  The details live in sync-config.js next to this file (see the README).
+const SYNC_CFG=window.FORTYALL_SYNC||{};
+const SYNC_URL=String(SYNC_CFG.url||'').trim().replace(/\/+$/,'');
+const SYNC_KEY=String(SYNC_CFG.key||'').trim();
+
+const HIST_MAX=40;                       // undo depth kept in a shared match
+const DEVICE_ID=Math.random().toString(36).slice(2,10);
+const syncConfigured=()=>!!(window.__40allSyncAdapter||(SYNC_URL&&SYNC_KEY));
+let sync=null;                           // {code, version, adapter, unsub}
+let syncedJSON='',applyingRemote=false,pushing=false,dirty=false,retryT=null,lastAction=null,phones=1,syncStatus='off';
+const recentRemote=[0,0];                // when the last point for each team arrived from another phone
+
+let adapterP=null;
+function getAdapter(){
+  if(window.__40allSyncAdapter)return Promise.resolve(window.__40allSyncAdapter);
+  if(!SYNC_URL||!SYNC_KEY)return Promise.reject(new Error('not-configured'));
+  if(!adapterP)adapterP=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(mod=>{
+    const sb=mod.createClient(SYNC_URL,SYNC_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const ok=({data,error})=>{if(error)throw error;return data};
+    return {
+      create:async state=>ok(await sb.rpc('create_session',{p_state:state})),
+      fetch:async code=>ok(await sb.from('sessions').select('state,version').eq('code',code).maybeSingle()),
+      push:async(code,version,state)=>ok(await sb.rpc('push_state',{p_code:code,p_version:version,p_state:state})),
+      subscribe(code,h){
+        const ch=sb.channel('40all-'+code,{config:{presence:{key:DEVICE_ID}}});
+        ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sessions',filter:'code=eq.'+code},p=>h.onRow(p.new))
+          .on('presence',{event:'sync'},()=>h.onPresence(Object.keys(ch.presenceState()).length))
+          .subscribe(st=>{h.onStatus(st);if(st==='SUBSCRIBED')ch.track({at:Date.now()}).catch(()=>{})});
+        return ()=>{sb.removeChannel(ch)};
+      }
+    };
+  }).catch(e=>{adapterP=null;throw e});
+  return adapterP;
+}
+
+const snapshot=()=>({m,history:history.slice(-HIST_MAX),teams});
+function syncAfterSave(){
+  if(!sync||applyingRemote)return;
+  if(JSON.stringify(snapshot())===syncedJSON)return;
+  dirty=true;flush();
+}
+async function flush(){
+  if(!sync||pushing||!dirty||retryT)return;
+  pushing=true;dirty=false;
+  const state=snapshot(),j=JSON.stringify(state),code=sync.code;
+  try{
+    const v=await sync.adapter.push(code,sync.version,state);
+    if(!sync||sync.code!==code)return;
+    if(v>0){sync.version=v;syncedJSON=j;storeSession();if(!dirty)lastAction=null;setSyncStatus('live')}
+    else if(v===-1)await resolveConflict();
+    else endSync('This shared match has ended or expired. You can keep scoring on this phone.');
+  }catch(e){
+    dirty=true;setSyncStatus('offline');
+    retryT=setTimeout(()=>{retryT=null;flush()},3000);
+  }finally{
+    pushing=false;
+    if(dirty&&sync&&!retryT)flush();
+  }
+}
+// Someone else saved first: take the shared score, then ask about our tap
+async function resolveConflict(){
+  const act=lastAction;lastAction=null;dirty=false;
+  let base=null;try{base=JSON.parse(syncedJSON).m}catch(e){}
+  const row=await sync.adapter.fetch(sync.code);
+  if(!row){endSync('This shared match has ended or expired. You can keep scoring on this phone.');return}
+  adoptRemote(row,true,base);
+  if(act&&act.type==='point')conflictPrompt(act.team);
+  else toast('The score changed on another phone, so your last change wasn’t applied.');
+}
+function onRemoteRow(row){
+  if(!sync||!row||row.version<=sync.version)return;
+  if(pushing||dirty)return;          // our own save is on its way; a clash is handled when it returns
+  adoptRemote(row,true);
+}
+// Replace the local match with the shared one, and replay the right animation
+function matchFlags(mm){
+  const saved=m;m=Object.assign(fresh(),mm);
+  const f={tot:m.tot.slice(),s:m.s.slice(),g:m.g.slice(),done:done(),golden:!tb()&&m.mode==='gold'&&m.p[0]>=3&&m.p[1]>=3&&m.p[0]===m.p[1]};
+  m=saved;return f;
+}
+// baseM: compare against this match instead of the screen (used after a clash,
+// where the screen already shows our own unsent point)
+function adoptRemote(row,animate,baseM){
+  const st=typeof row.state==='string'?JSON.parse(row.state):row.state;
+  const prev=matchFlags(baseM||m);
+  applyingRemote=true;
+  m=Object.assign(fresh(),st.m||{});
+  history=(st.history||[]).map(h=>Object.assign(fresh(),h));
+  if(Array.isArray(st.teams)&&st.teams.length===2){teams=st.teams.map((t,i)=>({name:String(t.name||DEFAULT_TEAMS[i].name).slice(0,NAME_MAX),players:[0,1].map(k=>String((t.players||[])[k]||'').slice(0,PLAYER_MAX))}));saveTeams()}
+  sync.version=row.version;syncedJSON=JSON.stringify(snapshot());storeSession();
+  try{render()}finally{applyingRemote=false}
+  if(!animate)return;
+  const d0=m.tot[0]-prev.tot[0],d1=m.tot[1]-prev.tot[1];
+  if(d0+d1===1&&d0>=0&&d1>=0){
+    const i=d0===1?0:1;recentRemote[i]=Date.now();bump(i);
+    if(prev.golden&&(m.g[i]!==prev.g[i]||m.s[i]!==prev.s[i]))goldFlash(i);
+    if(m.s[0]+m.s[1]>prev.s[0]+prev.s[1]){
+      const ms=playSetFx(i);
+      if(done()&&!prev.done){celebrate=won();clearTimeout(summaryTimer);summaryTimer=setTimeout(openSummary,ms)}
+    }
+  }else if(done()&&!prev.done){celebrate=false;openSummary()}
+  if(!done()&&prev.done){clearTimeout(summaryTimer);closeModal('summaryBox')}
+}
+
+// ---------- taps: guard against the same point being scored twice ----------
+function doPoint(i){lastAction={type:'point',team:i};awardPoint(i)}
+function tapTeam(i){
+  if(done())return;
+  if(sync&&Date.now()-recentRemote[i]<2500){
+    askConfirm('Already counted?',TEAM[i]+'’s point was just added from another phone.','Add another point',()=>{recentRemote[i]=0;doPoint(i)},'Already counted');
+    return;
+  }
+  doPoint(i);
+}
+function conflictPrompt(i){
+  const now=Date.now(),j=recentRemote[0]>recentRemote[1]?0:1;
+  if(now-recentRemote[j]>4000){toast('The score changed on another phone. Tap again if your point still counts.');return}
+  if(done())return;
+  if(j===i)askConfirm('Same point?',TEAM[i]+'’s point was added from another phone at the same moment.','Add mine too',()=>doPoint(i),'Same point');
+  else askConfirm('Add your point too?',TEAM[j]+' scored on another phone at the same moment. Add your point for '+TEAM[i]+' as well?','Add point',()=>doPoint(i),'Don’t add');
+}
+
+// ---------- start, join, leave ----------
+function storeSession(){if(sync)try{localStorage.setItem('padel-session',JSON.stringify({code:sync.code,version:sync.version}))}catch(e){}}
+function beginSync(adapter,code,version){
+  if(sync&&sync.unsub)sync.unsub();
+  sync={code,version,adapter,unsub:null};phones=1;
+  syncedJSON=JSON.stringify(snapshot());storeSession();setSyncStatus('connecting');
+  sync.unsub=adapter.subscribe(code,{
+    onRow:onRemoteRow,
+    onPresence:n=>{phones=Math.max(1,n);renderShare()},
+    onStatus:st=>{
+      if(!sync||sync.code!==code)return;
+      if(st==='SUBSCRIBED'){setSyncStatus(dirty?'offline':'live');catchUp()}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setSyncStatus('connecting');
+    }
+  });
+}
+// After (re)connecting: pick up anything missed, or send what we couldn't
+async function catchUp(){
+  if(!sync)return;
+  if(dirty){clearTimeout(retryT);retryT=null;flush();return}
+  try{
+    const row=await sync.adapter.fetch(sync.code);
+    if(!sync)return;
+    if(!row){endSync('This shared match has ended or expired. You can keep scoring on this phone.');return}
+    if(row.version>sync.version&&!pushing&&!dirty)adoptRemote(row,sync.version>0);
+  }catch(e){}
+}
+function endSync(msg){
+  if(sync&&sync.unsub)try{sync.unsub()}catch(e){}
+  sync=null;dirty=false;lastAction=null;clearTimeout(retryT);retryT=null;
+  try{localStorage.removeItem('padel-session')}catch(e){}
+  setSyncStatus('off');renderShare();if(msg)toast(msg);
+}
+function setSyncStatus(st){
+  syncStatus=sync?st:'off';
+  const b=$('openShare');['live','connecting','offline'].forEach(c=>b.classList.toggle(c,syncStatus===c));
+  b.setAttribute('aria-label',sync?'Shared match '+sync.code+': '+statusText2():'Play together: share this match');
+  renderShare();
+}
+function statusText2(){
+  if(syncStatus==='live')return phones>1?'Live · '+phones+' phones connected':'Live · waiting for others to join';
+  if(syncStatus==='offline')return 'No connection · your changes will sync when it’s back';
+  return 'Connecting…';
+}
+const shareURL=code=>location.href.split('#')[0].split('?')[0]+'?join='+code;
+function renderShare(){
+  const on=!!sync;$('shareOff').hidden=on;$('shareOn').hidden=!on;
+  $('notConfigured').hidden=syncConfigured();
+  $('startShare').disabled=$('joinBtn').disabled=!syncConfigured();
+  if(on){$('codeBig').textContent=sync.code;$('syncStateTxt').textContent=statusText2();document.querySelector('.syncState').classList.toggle('live',syncStatus==='live')}
+  $('shareLink').hidden=!navigator.share;$('copyLink').style.gridColumn=navigator.share?'':'1 / -1';
+}
+function openShare(focusJoin){
+  if(pendingRejoin&&!sync)rejoin(pendingRejoin);
+  $('shareErr').textContent='';renderShare();
+  openModal('shareBox',focusJoin&&!sync?$('joinCode'):$('shareClose'));
+}
+async function startShare(){
+  const btn=$('startShare');btn.disabled=true;btn.textContent='Starting…';$('shareErr').textContent='';
+  try{
+    const ad=await getAdapter();
+    const code=await ad.create(snapshot());
+    beginSync(ad,code,1);toast('Shared match '+code+' is live');
+  }catch(e){$('shareErr').textContent='Couldn’t start a shared match. Check your internet connection and try again.'}
+  finally{btn.textContent='Start shared match';renderShare()}
+}
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function joinShare(raw){
+  const code=cleanCode(raw);$('shareErr').textContent='';
+  if(code.length!==5){$('shareErr').textContent='Match codes have 5 letters and numbers.';return}
+  if(sync&&sync.code===code){renderShare();return}
+  const btn=$('joinBtn');btn.disabled=true;btn.textContent='…';
+  try{
+    const ad=await getAdapter();
+    const row=await ad.fetch(code);
+    if(!row){$('shareErr').textContent='No shared match with code '+code+'. Check the code, or ask for a new one.';return}
+    const go=()=>{beginSync(ad,code,row.version);adoptRemote(row,false);closeModal('summaryBox');closeModal('shareBox');toast('Joined shared match '+code);renderShare()};
+    if(inProgress()&&!sync)askConfirm('Join match '+code+'?','The score on this phone will be replaced by the shared match.','Join',go);
+    else go();
+  }catch(e){$('shareErr').textContent='Couldn’t reach the shared match. Check your internet connection and try again.'}
+  finally{btn.textContent='Join';renderShare()}
+}
+function copyText(text,btn,label){
+  const show=ok=>{btn.textContent=ok?'Copied ✓':'Couldn’t copy';clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=label},2000)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>show(true),()=>show(fallbackCopy(text)));
+  else show(fallbackCopy(text));
+}
+$('openShare').addEventListener('click',()=>openShare(false));
+$('shareClose').addEventListener('click',()=>closeModal('shareBox'));
+$('startShare').addEventListener('click',startShare);
+$('joinBtn').addEventListener('click',()=>joinShare($('joinCode').value));
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinShare($('joinCode').value)}});
+$('joinCode').addEventListener('input',()=>{$('joinCode').value=cleanCode($('joinCode').value).slice(0,5);$('shareErr').textContent=''});
+$('copyLink').addEventListener('click',()=>copyText(shareURL(sync.code),$('copyLink'),'Copy link'));
+$('shareLink').addEventListener('click',()=>{navigator.share({title:'40ALL shared match',text:'Join our padel match on 40ALL with code '+sync.code,url:shareURL(sync.code)}).catch(()=>{})});
+$('leaveShare').addEventListener('click',()=>askConfirm('Leave shared match?','This phone stops syncing. The current score stays here so you can keep scoring on your own.','Leave',()=>endSync('Left the shared match. Scoring on this phone only.')));
+$('welJoin').addEventListener('click',()=>{finishWelcome(false);openShare(true)});
+// Reconnect to a stored shared match; version 0 means "take whatever the shared score is"
+let pendingRejoin=null;
+function rejoin(code){
+  getAdapter().then(ad=>{pendingRejoin=null;beginSync(ad,code,0);toast('Rejoined shared match '+code)})
+    .catch(()=>{pendingRejoin=code;toast('Offline · will reconnect to shared match '+code+' when the connection is back')});
+}
+window.addEventListener('online',()=>{if(pendingRejoin)rejoin(pendingRejoin);else if(sync)catchUp()});
+
 // ---------- Opening the page ----------
 const OLD_AFTER=3*3600e3;   // an unfinished match untouched for 3 h counts as "old"
 function ago(ms){
@@ -1087,6 +1363,19 @@ $('oldContinue').addEventListener('click',continueOld);
 $('oldNew').addEventListener('click',()=>{closeModal('oldBox');newMatch();toast('New match · '+chips().join(' · '))});
 
 (function onOpen(){
+  const joinParam=cleanCode(new URLSearchParams(location.search).get('join')||'');
+  let stored=null;try{stored=JSON.parse(localStorage.getItem('padel-session')||'null')}catch(e){}
+  if(joinParam||stored){
+    if(joinParam)try{window.history.replaceState(null,'',location.pathname)}catch(e){}
+    try{localStorage.setItem('padel-seen','1')}catch(e){}
+    render();
+    if(joinParam&&(!stored||stored.code!==joinParam)){
+      openShare(true);$('joinCode').value=joinParam.slice(0,5);joinShare(joinParam);return;
+    }
+    // Back in a shared match after a reload: reconnect and catch up
+    rejoin(stored.code);
+    return;
+  }
   let seen=false;try{seen=!!(localStorage.getItem('padel-seen')||localStorage.getItem('padel-v1')||localStorage.getItem('padel-teams'))}catch(e){seen=true}
   let last=m.last||m.end||m.start;
   if(done()&&last&&Date.now()-last>OLD_AFTER){m=Object.assign(fresh(),settings());history=[]}   // finished long ago: fresh board
