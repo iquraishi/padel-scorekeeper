@@ -12,6 +12,7 @@ A single-page padel scorekeeper that works offline in any modern browser. No ins
 - **Serve tracking:** shows who is serving, following padel's rotation through games, tie-breaks and sets; the serving team or player can be corrected at the start of any game
 - **Team and player names**, set-by-set scores, copyable results and a match summary
 - **Play together:** share a match with a 5-character code or link, and everyone can keep score live from their own phone
+- **Display mode:** a full-screen, view-only scoreboard for a phone or tablet courtside, with three views (scores, scores with players, full scoreboard). It keeps the screen awake.
 - **Undo** for any point, **End match** for when court time runs out, and resume after a reload
 - **Layouts:** Standard, realistic Court, or Flat court with seven-segment scores
 - **Colour themes:** Classic and Electric Pop
@@ -31,6 +32,7 @@ Tap the **people icon** in the header, then **Start shared match**. Others join 
 
 - If two phones tap at almost the same moment, the second one is asked whether it was the same point, so a point is never counted twice by accident.
 - A phone that loses signal keeps working and catches up when it reconnects.
+- **Who's on this phone?** After starting or joining, each phone picks a player, a team or **Scorer**. Player and team phones see the match from their own side (their team at the bottom, or on the left), with unnamed teams shown as US and THEM from that side. The chosen player's phone says **You're serving** at their turn. Scorer phones get a neutral view (TEAM 1 / TEAM 2). Change it any time under **Play together → Change**.
 - **Leave shared match** stops syncing that phone and keeps its score.
 
 ### One-time setup (about 10 minutes)
