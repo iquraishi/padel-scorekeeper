@@ -423,6 +423,16 @@ body[data-theme=pop] .dpTeam.t0{border-color:var(--ca)}body[data-theme=pop] .dpT
 .dpBoard sup{font-size:.4em;vertical-align:super;color:inherit;opacity:.8}
 @media (orientation:portrait){.dpBoard td{font-size:clamp(22px,min(6.5vh,10vw),80px);padding:2.4vh 1.6vw}.dpBoard th{font-size:clamp(11px,1.6vh,20px)}.dpBoard{border-spacing:0 1.6vh}}
 .dpDone{text-align:center;font:800 clamp(20px,5vmin,56px)/1.1 system-ui;letter-spacing:.06em;text-transform:uppercase}
+
+/* Display mode animations */
+#dpConfetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+body.dpOpen #fx{z-index:70}
+body.dpOpen #fxBanner{padding:2.6vmin 5vmin;border-radius:3vmin}body.dpOpen #fxBanner .l1{font-size:clamp(12px,2.6vmin,28px)}body.dpOpen #fxBanner .l2{font-size:clamp(24px,7vmin,72px)}body.dpOpen #fxBanner .l3{font-size:clamp(15px,3.8vmin,40px)}
+.dpTeam,.dpBoard td.tn{position:relative;overflow:hidden}
+.dpTeam.golden,.dpBoard tr.golden td{animation:goldEdge 1.3s ease-out}
+.dpTeam.golden::after,.dpBoard tr.golden td.tn::after{content:'';position:absolute;inset:-30% -60%;background:linear-gradient(105deg,transparent 40%,rgba(247,215,116,.38) 48%,rgba(255,248,220,.6) 50%,rgba(247,215,116,.38) 52%,transparent 58%);transform:translateX(-70%);animation:shine 1s .1s ease-in-out forwards;pointer-events:none;mix-blend-mode:screen}
+.dpBoard tr.golden td.tn::after{inset:-40% -120%}
+.dpStatus.goldMsg{color:#f7d774;text-shadow:0 0 14px rgba(247,215,116,.55)}
 </style>
 <main class="cm">
 <header class="plate">
@@ -596,6 +606,7 @@ body[data-theme=pop] .dpTeam.t0{border-color:var(--ca)}body[data-theme=pop] .dpT
     <button type="button" id="dpClose" class="dpClose" aria-label="Close display">✕</button>
   </div>
   <div class="dpBody" id="dpBody" aria-live="polite"></div>
+  <canvas id="dpConfetti" aria-hidden="true"></canvas>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -981,6 +992,8 @@ function saveTeam(){
 // ---------- Score bump: the scoring team's number pops when it changes ----------
 function bump(i){
   if(reduceMotion())return;
+  if(!$('display').hidden){const d=$('dpBody').querySelector('.dpTeam.t'+i+' .dpPts,.dpBoard tr.t'+i+' td.pts,.dpBoard tr.t'+i+' td.cur');
+    if(d)d.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.35},{transform:'scale(.98)',offset:.7},{transform:'scale(1)'}],{duration:300,easing:'ease-out'})}
   let el=layout==='flat'?$('ab'[i]).querySelector('.seven'):$('p'+'ab'[i]);
   el.getAnimations().forEach(a=>a.cancel());
   el.animate([{transform:'scale(1)'},{transform:'scale(1.22)',offset:.35},{transform:'scale(.97)',offset:.7},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
@@ -994,23 +1007,28 @@ function goldFlash(i){
   el.classList.add('golden');el.parentElement.classList.add('goldWrap');
   let tag=document.createElement('span');tag.className='goldTag';tag.textContent='★ GOLDEN POINT';el.appendChild(tag);
   el._gold=setTimeout(()=>{el.classList.remove('golden');el.parentElement.classList.remove('goldWrap');tag.remove()},reduceMotion()?1200:1300);
+  // Display mode shows its own version
+  dpGold={team:i,until:Date.now()+1700};renderDisplay();
+  clearTimeout(dpGoldT);dpGoldT=setTimeout(()=>{dpGold=null;renderDisplay()},1750);
 }
+let dpGold=null,dpGoldT=null;
 
 // ---------- Match-win confetti (team colours, ~1.5 s, behind the summary) ----------
 function confetti(w){
   if(reduceMotion())return;
-  let cv=$('confetti'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+  const onDisplay=!$('display').hidden;
+  let cv=onDisplay?$('dpConfetti'):$('confetti'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
   cv.width=W*dpr;cv.height=H*dpr;let ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   let cols=THEME_FX[theme].conf[w].concat(['#ffffff','#e3f53b']);
   // Burst up and outward from the top edge of the summary card
-  let dr=$('summaryBox').querySelector('.dialog').getBoundingClientRect(),ox=dr.left+dr.width/2,oy=dr.top+10,parts=[];
+  let dr=onDisplay?{left:W*.2,width:W*.6,top:H*.55}:$('summaryBox').querySelector('.dialog').getBoundingClientRect(),ox=dr.left+dr.width/2,oy=dr.top+10,parts=[];
   for(let k=0;k<120;k++){let a=-Math.PI/2+(Math.random()-.5)*2.6,v=7+Math.random()*9;
     parts.push({x:ox+(Math.random()-.5)*dr.width*.6,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,w:7+Math.random()*7,h:5+Math.random()*4,c:cols[k%cols.length]})}
   for(let k=0;k<12;k++){let a=-Math.PI/2+(Math.random()-.5)*2.2,v=8+Math.random()*7;
     parts.push({ball:true,x:ox+(Math.random()-.5)*dr.width*.5,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.25,w:7+Math.random()*4})}
   let t0=performance.now(),D=1700;
   (function frame(t){
-    let e=t-t0;ctx.clearRect(0,0,W,H);if(e>D||$('summaryBox').hidden){ctx.clearRect(0,0,W,H);return}
+    let e=t-t0;ctx.clearRect(0,0,W,H);if(e>D||(onDisplay?$('display').hidden:$('summaryBox').hidden)){ctx.clearRect(0,0,W,H);return}
     let fade=e>D*.65?1-(e-D*.65)/(D*.35):1;
     parts.forEach(p=>{p.vy+=p.ball?.36:.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
       ctx.save();ctx.globalAlpha=fade;ctx.translate(p.x,p.y);ctx.rotate(p.r);
@@ -1034,6 +1052,7 @@ const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: r
 let fxTimer=null;
 function playSetFx(w){
   let fx=$('fx'),l=1-w,last=m.done[m.done.length-1];
+  if(!last)return 0;   // nothing to show without a finished-set record
   // Banner text (winner's score first)
   let n=m.done.length,score;
   if(last.kind!=='set')score=last.tb[w]+'–'+last.tb[l];
@@ -1045,7 +1064,9 @@ function playSetFx(w){
   clearTimeout(fxTimer);fx.hidden=false;
   let rw=$('ab'[w]).getBoundingClientRect(),rl=$('ab'[l]).getBoundingClientRect(),rt=document.querySelector('.teams').getBoundingClientRect();
   let banner=$('fxBanner');banner.style.top=(rt.top+rt.height/2)+'px';
-  if(reduceMotion()){
+  const onDisplay=!$('display').hidden;
+  if(onDisplay)banner.style.top=(innerHeight/2)+'px';
+  if(reduceMotion()||onDisplay){
     banner.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:1400,fill:'both'});
     fxTimer=setTimeout(()=>{fx.hidden=true},1400);return 1400;
   }
@@ -1217,11 +1238,11 @@ let wakeLock=null,quietT=null;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function keepAwake(){try{if('wakeLock' in navigator&&!$('display').hidden)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
 function openDisplay(){
-  const d=$('display');d.hidden=false;renderDisplay();showBar();keepAwake();
+  const d=$('display');d.hidden=false;document.body.classList.add('dpOpen');renderDisplay();showBar();keepAwake();
   try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 function closeDisplay(){
-  $('display').hidden=true;clearTimeout(quietT);
+  $('display').hidden=true;document.body.classList.remove('dpOpen');clearTimeout(quietT);
   try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
 }
@@ -1277,8 +1298,11 @@ function renderDisplay(){
     });
     h+='</div>';
   }
-  h+='<div class="dpStatus'+(st==='Golden point'?' gold':'')+'">'+esc(st)+'</div>';
+  const gm=dpGold&&Date.now()<dpGold.until;
+  h+='<div class="dpStatus'+(gm?' goldMsg':st==='Golden point'?' gold':'')+'">'+esc(gm?'★ Golden point · '+neutralLabel(dpGold.team):st)+'</div>';
   $('dpBody').innerHTML=h;
+  // shimmer only when the golden point is fresh (re-renders don't replay it)
+  if(gm&&!reduceMotion()&&!dpGold.shown){dpGold.shown=true;const t=$('dpBody').querySelector('.dpTeam.t'+dpGold.team+',.dpBoard tr.t'+dpGold.team);if(t)t.classList.add('golden')}
 }
 $('openDisplay').addEventListener('click',openDisplay);
 $('dpClose').addEventListener('click',e=>{e.stopPropagation();closeDisplay()});
@@ -1399,14 +1423,15 @@ function adoptRemote(row,animate,baseM){
   sync.version=row.version;syncedJSON=JSON.stringify(snapshot());storeSession();
   try{render()}finally{applyingRemote=false}
   if(!animate)return;
-  const d0=m.tot[0]-prev.tot[0],d1=m.tot[1]-prev.tot[1];
-  if(d0+d1===1&&d0>=0&&d1>=0){
+  const d0=m.tot[0]-prev.tot[0],d1=m.tot[1]-prev.tot[1],single=d0+d1===1&&d0>=0&&d1>=0;
+  const setWinner=m.s[0]>prev.s[0]?0:m.s[1]>prev.s[1]?1:-1;   // a set can arrive with several points at once
+  if(single){
     const i=d0===1?0:1;recentRemote[i]=Date.now();bump(i);
     if(prev.golden&&(m.g[i]!==prev.g[i]||m.s[i]!==prev.s[i]))goldFlash(i);
-    if(m.s[0]+m.s[1]>prev.s[0]+prev.s[1]){
-      const ms=playSetFx(i);
-      if(done()&&!prev.done){celebrate=won();clearTimeout(summaryTimer);summaryTimer=setTimeout(openSummary,ms)}
-    }
+  }else if(d0>0&&d1===0)bump(0);else if(d1>0&&d0===0)bump(1);
+  if(setWinner>=0){
+    const ms=playSetFx(setWinner);
+    if(done()&&!prev.done){celebrate=won();clearTimeout(summaryTimer);summaryTimer=setTimeout(openSummary,ms)}
   }else if(done()&&!prev.done){celebrate=false;openSummary()}
   if(!done()&&prev.done){clearTimeout(summaryTimer);closeModal('summaryBox')}
 }
