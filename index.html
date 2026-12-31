@@ -414,6 +414,10 @@ body[data-theme=pop] .dpTeam.t0{border-color:var(--ca)}body[data-theme=pop] .dpT
 .dpMeta b{font-size:1.5em;color:#fff;margin-left:.35em;font-variant-numeric:tabular-nums}
 .dpPips{display:inline-flex;gap:.35em;margin-left:.45em;vertical-align:-.05em}.dpPips i{width:.9em;height:.9em;border-radius:50%;border:.14em solid currentColor;display:inline-block}.dpPips i.on{background:currentColor}
 .dpBall{width:.62em;height:.62em}
+/* Sets and games: each label centred on its circles or number, so both share one centre line */
+.dpMeta>span{display:inline-flex;align-items:center;gap:.5em;line-height:1}
+.dpMeta b{margin-left:0;line-height:.8;display:block}
+.dpMeta .dpPips{margin-left:0;vertical-align:0;display:inline-flex;align-items:center}
 @media (orientation:portrait){
   .dpTeams{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
   .dpName{font-size:clamp(26px,9vw,90px)}
