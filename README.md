@@ -51,6 +51,16 @@ The publishable key is designed to be public. Players can only read a match (the
 
 The repository is ready for Netlify: `netlify.toml` publishes the repository root with no build command. Every push to the main branch redeploys the site.
 
+### Dev site
+
+The `dev` branch is published as a separate test site at `dev--<site-name>.netlify.app`, with an orange **DEV** label next to the logo so nobody scores a real match there by mistake. It keeps its own scores on each phone, separate from the live site.
+
+1. **Make changes on `dev`.** Upload or edit files with the branch selector set to `dev`.
+2. **Check them** on the dev site, which redeploys automatically after each commit.
+3. **Publish to the live site.** Open a pull request from `dev` into `main` and merge it.
+
+By default the dev site uses the same Supabase project for Play together. To give it its own database, create a second Supabase project, run `supabase/setup.sql` in it, and fill in the `FORTYALL_SYNC_DEV` block in `sync-config.js`. While both sites share one project, a match code from either site works on both; with separate projects, a code only works on the site where it was made.
+
 ## Files
 
 | File | Purpose |
