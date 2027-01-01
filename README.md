@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/40all-logo.png" alt="40ALL: Four players. One score." width="420"></p>
+<p align="center"><img src="assets/534go-logo.png" alt="534Go" width="420"></p>
 
-# 40ALL · Padel Scorekeeper
+# 534Go · Padel Scorekeeper
 
 A single-page padel scorekeeper that works offline in any modern browser. No install, no account, no build step.
 
@@ -24,7 +24,7 @@ Solo matches are saved only in the browser on the device (`localStorage`) and ne
 
 Open `index.html` in a browser. That's it.
 
-On a phone, open the live site and use **Add to Home Screen** to get the 40ALL icon.
+On a phone, open the live site and use **Add to Home Screen** to get the 534Go icon.
 
 ## Play together (shared matches)
 
@@ -68,7 +68,7 @@ By default the dev site uses the same Supabase project for Play together. To giv
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole app (HTML, CSS and JavaScript in one file) |
-| `manifest.webmanifest` | Lets phones install the app to the home screen as **40ALL** |
+| `manifest.webmanifest` | Lets phones install the app to the home screen as **534Go** |
 | `apple-touch-icon.png`, `icon-*.png` | Home-screen and app icons |
 | `assets/` | Logo and ball artwork |
 | `sync-config.js` | Your Supabase details for Play together |

@@ -1,7 +1,7 @@
 {
-  "name": "40ALL · Padel Scorekeeper",
-  "short_name": "40ALL",
-  "description": "Four players. One score. An offline padel scorekeeper.",
+  "name": "534Go · Padel Scorekeeper",
+  "short_name": "534Go",
+  "description": "An offline padel scorekeeper with live shared matches.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
@@ -9,8 +9,21 @@
   "background_color": "#101419",
   "theme_color": "#101419",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
