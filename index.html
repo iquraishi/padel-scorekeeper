@@ -465,6 +465,68 @@ body.dpOpen #fxBanner .l3{font-size:clamp(30px,12vmin,140px);font-weight:900;col
 .dpTeam.golden::after,.dpBoard tr.golden td.tn::after{content:'';position:absolute;inset:-30% -60%;background:linear-gradient(105deg,transparent 40%,rgba(247,215,116,.38) 48%,rgba(255,248,220,.6) 50%,rgba(247,215,116,.38) 52%,transparent 58%);transform:translateX(-70%);animation:shine 1s .1s ease-in-out forwards;pointer-events:none;mix-blend-mode:screen}
 .dpBoard tr.golden td.tn::after{inset:-40% -120%}
 .dpStatus.goldMsg{color:#f7d774;text-shadow:0 0 14px rgba(247,215,116,.55)}
+
+/* ---------- Groups and day summary ---------- */
+.dayBar{width:100%;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:14px 16px;border-radius:14px;background:#1a2129;color:#dce3eb;text-align:left}
+.dayBar svg{width:20px;height:20px;flex:none;color:var(--ca)}
+.dbTxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.dbTxt b{color:#fff}
+.dbGo{color:#7d8894;font-size:20px}
+body.skeuo .cm .dayBar{background:linear-gradient(#1b1f25,#13171c);box-shadow:inset 0 0 0 1px #2c333c}
+.wideDialog{width:min(100%,520px)}
+.grpHead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#141a21;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.tabs button{padding:10px;border-radius:9px;background:none;color:#aab4c0;font-size:14px}
+.tabs button[aria-selected=true]{background:#2a333f;color:#fff}
+.dateNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dateNav span{font-weight:700;font-size:16px}
+.dateNav button{width:44px;height:40px;padding:0;font-size:20px;border-radius:10px}
+.daySum{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.dsMeta{color:#aab4c0;font-size:14px;line-height:1.5}
+.dsEmpty{color:#aab4c0;background:#141a21;border-radius:12px;padding:16px;text-align:center;line-height:1.5}
+.dsSec h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7d8894}
+.mList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mCard{background:#141a21;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.mCard .mt{grid-column:1/-1;color:#7d8894;font-size:12px;letter-spacing:.04em}
+.mCard .tm{font-size:15px;color:#c3ccd6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mCard .tm.w{color:#fff;font-weight:700}
+.mCard .tm.w::after{content:' ✓';color:var(--ca)}
+.mCard .sc{font-variant-numeric:tabular-nums;font-size:15px;color:#c3ccd6;text-align:right;white-space:nowrap}
+.mCard .sc.w{color:#fff;font-weight:700}
+.mCard sup{font-size:10px;opacity:.75}
+.mCard .tag{grid-column:1/-1;font-size:12px;color:#ffb347}
+.stTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.stTable th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7d8894;font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid #2c333c}
+.stTable th:first-child,.stTable td:first-child{text-align:left}
+.stTable td{padding:8px 4px;border-bottom:1px solid #1f2731;text-align:right;color:#dce3eb;white-space:nowrap}
+.stTable td:first-child{color:#fff;font-weight:600;white-space:normal}
+.shareRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shareRow button{padding:12px 6px;font-size:14px}
+.plList{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.plList li{display:flex;align-items:center;gap:8px;background:#141a21;border-radius:10px;padding:6px 6px 6px 12px}
+.plList .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plList input{margin:0;padding:8px 10px;flex:1}
+.plList button{padding:8px 10px;font-size:13px;border-radius:9px}
+.plList .empty{justify-content:center;color:#aab4c0;padding:14px}
+.pickTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pickTeam{background:#141a21;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pickTeam h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.pickTeam.t0 h3{color:var(--ca)}.pickTeam.t1 h3{color:var(--cb)}
+.slot{padding:12px 10px;border-radius:10px;font-size:15px;background:#252d36;color:#7d8894;text-align:center;border:2px dashed transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.filled{color:#fff;font-weight:700}
+.slot.active{border-color:#f4f6f8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:30vh;overflow:auto}
+.chips button{padding:10px 14px;border-radius:999px;font-size:15px}
+.chips button.used{opacity:.35}
+.chips .none{color:#aab4c0;font-size:14px}
+/* read-only summary page */
+#dayPage{position:fixed;inset:0;z-index:80;background:#101419;overflow:auto}
+#dayPage[hidden]{display:none}
+.joinRow input#newPlayer,.joinRow input#pickAdd{text-transform:none;letter-spacing:normal;font-size:16px;text-align:left;font-family:inherit;font-weight:500}
+.dpgWrap{width:min(100%,640px);margin:0 auto;padding:20px 16px 40px}
+.dpgHead{display:flex;flex-direction:column;gap:14px;margin-bottom:6px}
+.dpgHead img{height:34px;width:auto;align-self:flex-start}
+#dayPage .shareRow{grid-template-columns:1fr 1fr}
 </style>
 <main class="cm">
 <header class="plate">
@@ -500,6 +562,8 @@ body.dpOpen #fxBanner .l3{font-size:clamp(30px,12vmin,140px);font-weight:900;col
 <div class="statusRow"><div id="status" role="status" aria-live="polite">Scoring engine not running. Open this file in a browser that supports JavaScript.</div><button id="swapServe" class="swapServe" hidden>⇄ Change server</button><button id="swapPartner" class="swapServe" hidden>⇅ Switch player</button></div>
 
 <div class="actions"><button id="undo">↶ Undo</button><button id="endBtn">End match</button><button id="openDisplay" class="dispBtn" aria-label="Display mode: full-screen scoreboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button></div>
+
+<button id="dayBar" class="dayBar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="dbTxt" id="dayBarTxt">Keep today’s results</span><span class="dbGo">›</span></button>
 
 <details id="scores"><summary>Set scores <span id="scoresCount"></span></summary><ul class="setlist" id="setlist"></ul><p class="empty" id="noScores">No games played yet.</p><button class="copyBtn" id="copy">Copy scores</button></details>
 
@@ -555,6 +619,7 @@ body.dpOpen #fxBanner .l3{font-size:clamp(30px,12vmin,140px);font-weight:900;col
   <label class="field">Player 1 <small>(optional)</small><span class="count" id="cP1"></span><input type="text" id="tP1" maxlength="16" autocomplete="off"></label>
   <label class="field">Player 2 <small>(optional)</small><span class="count" id="cP2"></span><input type="text" id="tP2" maxlength="16" autocomplete="off"></label>
   <div class="serveOrder"><span>Player 1 serves first at the start of a match</span><button type="button" id="swapPlayers">⇅ Swap</button></div>
+  <button type="button" id="teamPick" class="ghost" hidden>Pick players from the group list</button>
   <button id="teamReset" class="ghost">Reset names</button>
   <div class="row"><button id="teamCancel">Cancel</button><button id="teamSave" class="primary">Save</button></div>
 </div></div>
@@ -641,6 +706,71 @@ body.dpOpen #fxBanner .l3{font-size:clamp(30px,12vmin,140px);font-weight:900;col
   <canvas id="dpConfetti" aria-hidden="true"></canvas>
 </div>
 
+<!-- Group: player list, match history, day summary -->
+<div class="overlay" id="groupBox" hidden><div class="dialog wideDialog" role="dialog" aria-modal="true" aria-labelledby="grpTitle">
+  <div id="grpNone">
+    <h2 id="grpTitle">Keep the day’s results</h2>
+    <p class="lead">Create a group for the people you play with. Everyone joins once with its code, shares one player list, and every finished match goes into the day’s summary, whichever phone scored it.</p>
+    <p class="syncNote" id="grpNotConfigured" hidden>Groups need the Supabase connection used for Play together. The README explains how to set it up.</p>
+    <label>Group name<input type="text" id="grpNewName" maxlength="40" placeholder="e.g. Friday Padel" autocomplete="off"></label>
+    <button id="grpCreate" class="primary wideBtn">Create group</button>
+    <div class="orLine"><span>or join one</span></div>
+    <div class="joinRow"><input type="text" id="grpJoinCode" maxlength="8" placeholder="GROUP CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Group code"><button id="grpJoinBtn">Join</button></div>
+    <p class="syncErr" id="grpErr" role="alert"></p>
+  </div>
+  <div id="grpIn" hidden>
+    <h2 class="grpHead"><span id="grpName"></span></h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-gtab="day">Day</button>
+      <button type="button" role="tab" data-gtab="players">Players</button>
+      <button type="button" role="tab" data-gtab="group">Group</button>
+    </div>
+    <section id="gtab-day">
+      <div class="dateNav"><button type="button" id="dayPrev" aria-label="Previous day">‹</button><span id="dayLabel"></span><button type="button" id="dayNext" aria-label="Next day">›</button></div>
+      <div id="daySummary" class="daySum"></div>
+      <div class="shareRow"><button id="dayCopy">Copy text</button><button id="dayImage">Share image</button><button id="dayLink">Copy link</button></div>
+    </section>
+    <section id="gtab-players" hidden>
+      <div class="joinRow"><input type="text" id="newPlayer" maxlength="16" placeholder="Add a player" autocomplete="off" aria-label="New player name"><button id="addPlayerBtn">Add</button></div>
+      <p class="syncErr" id="plErr" role="alert"></p>
+      <ul class="plList" id="plList"></ul>
+      <p class="hintTxt">Renaming or removing a player here never changes past results.</p>
+      <button id="pickNow" class="primary wideBtn">Pick players for this match</button>
+    </section>
+    <section id="gtab-group" hidden>
+      <p class="lead">Invite people with this code or link. Anyone in the group can add players and score matches.</p>
+      <div class="codeBig" id="grpCode"></div>
+      <div class="row"><button id="grpCopyInvite">Copy invite link</button><button id="grpShareInvite">Share…</button></div>
+      <button id="grpLeave" class="ghost" style="margin-top:12px">Leave group on this phone</button>
+    </section>
+  </div>
+  <button id="grpClose" class="primary wideBtn" style="margin-top:14px">Done</button>
+</div></div>
+
+<!-- Pick the four players for a match -->
+<div class="overlay" id="pickBox" hidden><div class="dialog wideDialog" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <h2 id="pickTitle">Pick the players</h2>
+  <p class="lead" style="margin-bottom:12px">Tap a slot, then a player. Tap a chosen player again to take them out.</p>
+  <div class="pickTeams">
+    <div class="pickTeam t0"><h3>Team 1</h3><button type="button" class="slot" data-slot="0"></button><button type="button" class="slot" data-slot="1"></button></div>
+    <div class="pickTeam t1"><h3>Team 2</h3><button type="button" class="slot" data-slot="2"></button><button type="button" class="slot" data-slot="3"></button></div>
+  </div>
+  <div class="chips" id="pickChips"></div>
+  <div class="joinRow" style="margin-top:12px"><input type="text" id="pickAdd" maxlength="16" placeholder="Someone new? Add them" autocomplete="off" aria-label="Add a new player"><button id="pickAddBtn">Add</button></div>
+  <p class="syncErr" id="pickErr" role="alert"></p>
+  <div class="row"><button id="pickCancel">Keep current names</button><button id="pickGo" class="primary">Use these players</button></div>
+</div></div>
+
+<!-- Read-only day summary page (opened from a shared summary link) -->
+<div id="dayPage" hidden>
+  <div class="dpgWrap">
+    <header class="dpgHead"><img id="dpgLogo" alt="534Go"><div class="dateNav"><button type="button" id="pgPrev" aria-label="Previous day">‹</button><span id="pgLabel"></span><button type="button" id="pgNext" aria-label="Next day">›</button></div></header>
+    <div id="pgSummary" class="daySum"></div>
+    <div class="shareRow"><button id="pgCopy">Copy text</button><button id="pgImage">Share image</button></div>
+    <p class="hintTxt" style="text-align:center;margin-top:16px">Updates by itself as matches finish. <a id="pgOpenApp" href="./">Open 534Go</a></p>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Confirmation popup (sits above the others) -->
@@ -664,7 +794,8 @@ body.dpOpen #fxBanner .l3{font-size:clamp(30px,12vmin,140px);font-weight:900;col
 // p points · g games · s sets · done finished sets · tot total points won
 // start/end timestamps · ended = stopped early with "End match"
 // Settings: mode · lenMode ('6'|'4'|'custom') + setLen (games per set) · fmt (preset or 'custom') + setsWin + decider
-const fresh=()=>({server0:0,order:[0,0],p:[0,0],g:[0,0],s:[0,0],done:[],tot:[0,0],start:null,end:null,ended:false,mode:'adv',lenMode:'6',setLen:6,fmt:'full',setsWin:2,decider:'full'});
+const newId=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+const fresh=()=>({id:newId(),server0:0,order:[0,0],p:[0,0],g:[0,0],s:[0,0],done:[],tot:[0,0],start:null,end:null,ended:false,mode:'adv',lenMode:'6',setLen:6,fmt:'full',setsWin:2,decider:'full'});
 let m=fresh(),history=[];
 try{let x=JSON.parse(localStorage.getItem('padel-v1'));if(x&&x.m&&Array.isArray(x.history)){if(!x.m.lenMode)x.m.lenMode=x.m.setLen===4?'4':'6';m=Object.assign(fresh(),x.m);history=x.history.map(h=>Object.assign(fresh(),h))}}catch(e){}
 const $=id=>document.getElementById(id);
@@ -673,8 +804,10 @@ function save(){try{localStorage.setItem('padel-v1',JSON.stringify({m,history}))
 // Team & player names live outside the match state, so Undo/New match never touch them
 const DEFAULT_TEAMS=[{name:'US',players:['','']},{name:'THEM',players:['','']}];
 const NAME_MAX=12,PLAYER_MAX=16;
-let teams=clone(DEFAULT_TEAMS);
-try{let t=JSON.parse(localStorage.getItem('padel-teams'));if(Array.isArray(t)&&t.length===2)teams=t.map((x,i)=>({name:String(x.name||DEFAULT_TEAMS[i].name).slice(0,NAME_MAX),players:[0,1].map(k=>String((x.players||[])[k]||'').slice(0,PLAYER_MAX))}))}catch(e){}
+// ids: the group player each name came from (null when typed by hand)
+const normTeams=arr=>arr.map((x,i)=>({name:String(x.name||DEFAULT_TEAMS[i].name).slice(0,NAME_MAX),players:[0,1].map(k=>String((x.players||[])[k]||'').slice(0,PLAYER_MAX)),ids:[0,1].map(k=>(x.ids||[])[k]||null)}));
+let teams=normTeams(clone(DEFAULT_TEAMS));
+try{let t=JSON.parse(localStorage.getItem('padel-teams'));if(Array.isArray(t)&&t.length===2)teams=normTeams(t)}catch(e){}
 // Team labels depend on who is holding the phone: default names (US/THEM) are relative,
 // so a Team 2 phone sees itself as US, and scorers see a neutral TEAM 1 / TEAM 2.
 let role=null;          // this phone's role in a shared match: {code, kind:'player'|'team'|'scorer', team, player}
@@ -771,7 +904,7 @@ $('confirmCancel').addEventListener('click',()=>closeConfirm(false));
 // ---------- Match actions ----------
 const KEYS=['mode','lenMode','setLen','fmt','setsWin','decider'];
 const settings=()=>{let o={};KEYS.forEach(k=>o[k]=m[k]);return o};
-function newMatch(){m=Object.assign(fresh(),settings());history=[];closeModal('settingsBox');closeModal('summaryBox');render()}
+function newMatch(){m=Object.assign(fresh(),settings());history=[];closeModal('settingsBox');closeModal('summaryBox');render();if(typeof group!=='undefined'&&group)setTimeout(()=>openPick(),60)}
 function reset(){
   if(!inProgress()){newMatch();return}
   let msg=done()?'This clears the finished match and its scores. Copy the scores first if you want to keep them.':'This will delete the current score — points, games and sets — and start a new match. This can’t be undone.';
@@ -1016,7 +1149,10 @@ function resetTeamForm(){$('tName').value='';$('tP1').value='';$('tP2').value=''
 function saveTeam(){
   let i=editing;if(i<0)return;
   let clean=v=>v.replace(/\s+/g,' ').trim();
-  teams[i]={name:clean($('tName').value).slice(0,NAME_MAX)||DEFAULT_TEAMS[i].name,players:[clean($('tP1').value).slice(0,PLAYER_MAX),clean($('tP2').value).slice(0,PLAYER_MAX)]};
+  const np=[clean($('tP1').value).slice(0,PLAYER_MAX),clean($('tP2').value).slice(0,PLAYER_MAX)],old=teams[i];
+  // keep the group link only for a name that wasn't changed (it may have been swapped to the other slot)
+  const idFor=nm=>{for(let k=0;k<2;k++)if(nm&&old.players[k]===nm)return old.ids[k];return null};
+  teams[i]={name:clean($('tName').value).slice(0,NAME_MAX)||DEFAULT_TEAMS[i].name,players:np,ids:np.map(idFor)};
   saveTeams();closeModal('teamBox');editing=-1;render();
 }
 ['tName','tP1','tP2'].forEach(id=>{$(id).addEventListener('input',updCounts);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveTeam()}})});
@@ -1397,6 +1533,7 @@ function getAdapter(){
     const sb=mod.createClient(SYNC_URL,SYNC_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     const ok=({data,error})=>{if(error)throw error;return data};
     return {
+      rpc:async(fn,args)=>ok(await sb.rpc(fn,args)),
       create:async state=>ok(await sb.rpc('create_session',{p_state:state})),
       fetch:async code=>ok(await sb.from('sessions').select('state,version').eq('code',code).maybeSingle()),
       push:async(code,version,state)=>ok(await sb.rpc('push_state',{p_code:code,p_version:version,p_state:state})),
@@ -1465,7 +1602,7 @@ function adoptRemote(row,animate,baseM){
   applyingRemote=true;
   m=Object.assign(fresh(),st.m||{});
   history=(st.history||[]).map(h=>Object.assign(fresh(),h));
-  if(Array.isArray(st.teams)&&st.teams.length===2){teams=st.teams.map((t,i)=>({name:String(t.name||DEFAULT_TEAMS[i].name).slice(0,NAME_MAX),players:[0,1].map(k=>String((t.players||[])[k]||'').slice(0,PLAYER_MAX))}));saveTeams()}
+  if(Array.isArray(st.teams)&&st.teams.length===2){teams=normTeams(st.teams);saveTeams()}
   sync.version=row.version;syncedJSON=JSON.stringify(snapshot());storeSession();
   try{render()}finally{applyingRemote=false}
   if(!animate)return;
@@ -1627,6 +1764,351 @@ window.addEventListener('online',()=>{if(pendingRejoin)rejoin(pendingRejoin);els
 
 if(IS_DEV){$('devTag').hidden=false;document.title='DEV · '+document.title}
 
+
+// =====================================================================
+//  Groups: shared player list, match history and the day summary
+// =====================================================================
+let group=null;try{group=JSON.parse(localStorage.getItem('padel-group')||'null')}catch(e){}
+let roster=[];try{if(group)roster=JSON.parse(localStorage.getItem('padel-roster-'+group.code)||'[]')}catch(e){}
+let gtab='day',dayDate=null,dayMatches=[],todayCount=null;
+const gcall=async(fn,args)=>(await getAdapter()).rpc(fn,args);
+const errMsg=e=>{const t=String((e&&(e.message||e.msg))||e||'');return /fetch|network|offline|Failed/i.test(t)||!t?'Couldn’t reach 534Go’s server. Check your internet connection and try again.':t};
+const pad2=n=>String(n).padStart(2,'0');
+const localDate=(d=new Date())=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+function shiftDate(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return localDate(d)}
+function dateLabel(ds){
+  const t=localDate();if(ds===t)return 'Today';if(ds===shiftDate(t,-1))return 'Yesterday';
+  return new Date(ds+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:ds.slice(0,4)===t.slice(0,4)?undefined:'numeric'});
+}
+const hm=iso=>{if(!iso)return '';const d=new Date(iso);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const dur=ms=>{const mins=Math.max(0,Math.round(ms/60000));return mins<60?mins+' min':Math.floor(mins/60)+'h '+pad2(mins%60)+'m'};
+function storeGroup(){try{group?localStorage.setItem('padel-group',JSON.stringify(group)):localStorage.removeItem('padel-group')}catch(e){}}
+function storeRoster(){try{if(group)localStorage.setItem('padel-roster-'+group.code,JSON.stringify(roster))}catch(e){}}
+
+// ---------- saving finished matches (with an offline queue) ----------
+let queue=[];try{queue=JSON.parse(localStorage.getItem('padel-pending')||'[]')}catch(e){}
+let queueBusy=false,queueT=null;
+function storeQueue(){try{localStorage.setItem('padel-pending',JSON.stringify(queue))}catch(e){}}
+function enqueue(op){queue=queue.filter(q=>!(q.id===op.id&&q.code===op.code));queue.push(op);storeQueue();runQueue()}
+async function runQueue(){
+  if(queueBusy||!queue.length||!syncConfigured())return;
+  queueBusy=true;clearTimeout(queueT);
+  try{
+    while(queue.length){
+      const q=queue[0];
+      if(q.op==='save')await gcall('save_match',q.args);else await gcall('delete_match',{p_code:q.code,p_id:q.id});
+      queue.shift();storeQueue();
+    }
+    if(group&&dayDate===localDate()&&!$('groupBox').hidden&&gtab==='day')loadDay();
+    refreshToday();
+  }catch(e){queueT=setTimeout(runQueue,20000)}
+  finally{queueBusy=false}
+}
+window.addEventListener('online',runQueue);
+function resultSnapshot(){
+  const gm=!tb()&&!won()&&(m.g[0]||m.g[1]||m.p[0]||m.p[1]);
+  return {v:1,
+    teams:[0,1].map(i=>({label:isDefaultName(i)?null:teams[i].name,players:[0,1].filter(k=>teams[i].players[k]).map(k=>({id:teams[i].ids[k]||null,name:teams[i].players[k]}))})),
+    done:m.done,s:m.s,winner:winner(),ended:!!m.ended&&winner()<0,unfinished:m.ended&&winner()<0&&gm?{g:m.g.slice()}:null,
+    tot:m.tot,fmt:{setLen:m.setLen,sets:setsToWin(),decider:DEC(),mode:m.mode}};
+}
+let lastFinish=null;
+function trackFinish(){
+  const fin=done()&&(m.tot[0]+m.tot[1]+m.g[0]+m.g[1]+m.p[0]+m.p[1]+m.done.length)>0;
+  const was=lastFinish&&lastFinish.id===m.id&&lastFinish.fin;
+  if(lastFinish&&group){
+    if(fin&&!was)enqueue({op:'save',code:group.code,id:m.id,args:{p_code:group.code,p_id:m.id,p_played_on:localDate(m.end?new Date(m.end):new Date()),p_started:m.start?new Date(m.start).toISOString():null,p_ended:new Date(m.end||Date.now()).toISOString(),p_result:resultSnapshot()}});
+    else if(!fin&&was)enqueue({op:'delete',code:group.code,id:m.id});   // a finished match was undone
+  }
+  lastFinish={id:m.id,fin};
+}
+
+// ---------- day summary ----------
+const tName=(r,i)=>{const t=r.teams[i];return t.players.length?t.players.map(p=>p.name).join(' & '):t.label||'Team '+(i+1)};
+function setList(r){
+  const out=r.done.map(x=>x.kind==='set'?{a:x.g[0],b:x.g[1],tb:x.tb?Math.min(x.tb[0],x.tb[1]):null}:{a:x.tb[0],b:x.tb[1],stb:true});
+  if(r.unfinished)out.push({a:r.unfinished.g[0],b:r.unfinished.g[1],open:true});
+  return out;
+}
+function setText(r,first){return setList(r).map(x=>{const a=first?x.a:x.b,b=first?x.b:x.a;return (x.stb?'[':'')+a+'–'+b+(x.stb?']':'')+(x.tb!=null?'('+x.tb+')':'')+(x.open?'*':'')}).join(', ')}
+function stats(ms){
+  const P={},T={};
+  const add=(tbl,key,name,r,i)=>{
+    const e=tbl[key]||(tbl[key]={name,played:0,won:0,lost:0,sw:0,sl:0,gw:0,gl:0});e.name=name;
+    e.played++;if(r.winner===i)e.won++;else if(r.winner===1-i)e.lost++;
+    e.sw+=r.s[i];e.sl+=r.s[1-i];
+    setList(r).forEach(x=>{if(!x.stb){e.gw+=i?x.b:x.a;e.gl+=i?x.a:x.b}});
+  };
+  ms.forEach(mm=>{const r=mm.result;[0,1].forEach(i=>{
+    const ps=r.teams[i].players;
+    ps.forEach(p=>add(P,p.id||'n:'+p.name.toLowerCase(),p.name,r,i));
+    if(ps.length)add(T,ps.map(p=>p.id||'n:'+p.name.toLowerCase()).sort().join('+'),ps.map(p=>p.name).join(' & '),r,i);
+  })});
+  const sort=o=>Object.values(o).sort((a,b)=>a.name.localeCompare(b.name));
+  return {players:sort(P),teams:sort(T)};
+}
+function courtTime(ms){
+  let tot=0,first=null,last=null;
+  ms.forEach(mm=>{const a=mm.started_at&&new Date(mm.started_at),b=mm.ended_at&&new Date(mm.ended_at);if(a&&b)tot+=b-a;if(a&&(!first||a<first))first=a;if(b&&(!last||b>last))last=b});
+  return {tot,first,last};
+}
+const byStart=ms=>ms.slice().sort((a,b)=>String(a.started_at||a.ended_at).localeCompare(String(b.started_at||b.ended_at)));
+function summaryHTML(ms,ds){
+  if(!ms.length)return '<div class="dsEmpty">No matches saved for '+esc(dateLabel(ds).toLowerCase()==='today'?'today':dateLabel(ds))+' yet.<br>Finished matches appear here automatically.</div>';
+  const ct=courtTime(ms),st=stats(ms);
+  let h='<div class="dsMeta">'+ms.length+' match'+(ms.length>1?'es':'')+(ct.tot?' · '+dur(ct.tot)+' on court':'')+(ct.first&&ct.last?' · '+hm(ct.first)+'–'+hm(ct.last):'')+'</div>';
+  h+='<div class="dsSec"><h3>Matches</h3><ul class="mList">';
+  ms.forEach((mm,k)=>{const r=mm.result,w=r.winner;
+    h+='<li class="mCard"><span class="mt">'+(k+1)+' · '+esc(hm(mm.started_at))+(mm.started_at&&mm.ended_at?'–'+esc(hm(mm.ended_at))+' · '+dur(new Date(mm.ended_at)-new Date(mm.started_at)):'')+'</span>';
+    [0,1].forEach(i=>{const sets=setList(r).map(x=>{const v=i?x.b:x.a,o=i?x.a:x.b;return (x.stb?'[':'')+v+(x.tb!=null&&v<o?'<sup>'+x.tb+'</sup>':'')+(x.stb?']':'')}).join('  ');
+      h+='<span class="tm'+(w===i?' w':'')+'">'+esc(tName(r,i))+'</span><span class="sc'+(w===i?' w':'')+'">'+sets+'</span>'});
+    if(r.ended)h+='<span class="tag">Ended early</span>';
+    h+='</li>'});
+  h+='</ul></div>';
+  const tbl=(rows,title)=>rows.length?'<div class="dsSec"><h3>'+title+'</h3><table class="stTable"><thead><tr><th>'+(title==='Players'?'Player':'Team')+'</th><th>Played</th><th>W–L</th><th>Sets</th><th>Games</th></tr></thead><tbody>'+
+    rows.map(e=>'<tr><td>'+esc(e.name)+'</td><td>'+e.played+'</td><td>'+e.won+'–'+e.lost+'</td><td>'+e.sw+'–'+e.sl+'</td><td>'+e.gw+'–'+e.gl+'</td></tr>').join('')+'</tbody></table></div>':'';
+  return h+tbl(st.players,'Players')+tbl(st.teams,'Teams');
+}
+function summaryText(ms,ds,gname,link){
+  const when=new Date(ds+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const L=['534Go · '+gname+' · '+when];
+  if(!ms.length){L.push('No matches yet.');return L.join('\n')}
+  const ct=courtTime(ms),st=stats(ms);
+  L.push(ms.length+' match'+(ms.length>1?'es':'')+(ct.tot?' · '+dur(ct.tot)+' on court':''),'','MATCHES');
+  ms.forEach((mm,k)=>{const r=mm.result,w=r.winner,f=w===1?1:0;
+    L.push((k+1)+'. '+(mm.started_at?hm(mm.started_at)+' ':'')+tName(r,f)+(w>=0?' beat ':' vs ')+tName(r,1-f)+'  '+setText(r,f===0)+(r.ended?' (ended early)':''))});
+  const blk=(rows,t)=>{if(!rows.length)return;L.push('',t+' (played · W–L · sets · games)');rows.forEach(e=>L.push(e.name+': '+e.played+' · '+e.won+'–'+e.lost+' · '+e.sw+'–'+e.sl+' · '+e.gw+'–'+e.gl))};
+  blk(st.players,'PLAYERS');blk(st.teams,'TEAMS');
+  if(ms.some(mm=>mm.result.unfinished))L.push('','* set not finished');
+  if(link)L.push('','Full summary: '+link);
+  return L.join('\n');
+}
+// 534Go results card as a PNG
+async function summaryImage(ms,ds,gname){
+  const W=1080,sc=2,st=stats(ms),ct=courtTime(ms);
+  const H=260+ms.length*118+(st.players.length?120+st.players.length*58:0)+90;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#0c1016';c.fillRect(0,0,W,H);
+  const logo=document.querySelector('h1.brand img');
+  if(logo&&logo.complete){const lh=70,lw=logo.naturalWidth*lh/logo.naturalHeight;c.drawImage(logo,60,50,lw,lh)}
+  const font=(w,px)=>w+' '+px+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  c.fillStyle='#fff';c.font=font(800,44);c.fillText(gname,60,180);
+  c.fillStyle='#aab4c0';c.font=font(500,30);
+  c.fillText(new Date(ds+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+ms.length+' match'+(ms.length>1?'es':'')+(ct.tot?' · '+dur(ct.tot):''),60,226);
+  let y=270;
+  const ca=getComputedStyle(document.body).getPropertyValue('--ca').trim()||'#c6ff00';
+  const fit=(t,max)=>{while(c.measureText(t).width>max&&t.length>3)t=t.slice(0,-2)+'…';return t};
+  ms.forEach((mm,k)=>{const r=mm.result,w=r.winner;
+    c.fillStyle='#161c24';c.beginPath();c.roundRect(50,y,W-100,104,18);c.fill();
+    c.fillStyle='#7d8894';c.font=font(600,22);c.fillText((k+1)+'  '+(mm.started_at?hm(mm.started_at):'')+(r.ended?'  · ended early':''),76,y+30);
+    [0,1].forEach(i=>{const yy=y+62+i*30;c.font=font(w===i?800:500,28);c.fillStyle=w===i?'#fff':'#aab4c0';
+      c.fillText(fit(tName(r,i),560),76,yy);
+      const sets=setList(r).map(x=>(x.stb?'[':'')+(i?x.b:x.a)+(x.stb?']':'')).join('   ');
+      c.textAlign='right';c.fillText(sets,W-76,yy);c.textAlign='left';
+      if(w===i){c.fillStyle=ca;c.fillText('✓',76+Math.min(560,c.measureText(fit(tName(r,i),560)).width)+12,yy)}});
+    y+=118});
+  if(st.players.length){
+    y+=30;c.fillStyle='#7d8894';c.font=font(700,22);c.fillText('PLAYERS',60,y);
+    const cols=[['Played',640],['W–L',770],['Sets',880],['Games',1020]];
+    c.textAlign='right';cols.forEach(([t,x])=>c.fillText(t.toUpperCase(),x,y));c.textAlign='left';y+=20;
+    st.players.forEach(e=>{y+=58;c.fillStyle='#fff';c.font=font(700,30);c.fillText(fit(e.name,480),60,y);c.font=font(500,30);c.fillStyle='#dce3eb';c.textAlign='right';
+      [e.played,e.won+'–'+e.lost,e.sw+'–'+e.sl,e.gw+'–'+e.gl].forEach((v,j)=>c.fillText(String(v),cols[j][1],y));c.textAlign='left'});
+  }
+  c.fillStyle='#4a5563';c.font=font(500,22);c.fillText('534Go · padel scorekeeper',60,H-40);
+  return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
+async function shareImage(ms,ds,gname,btn){
+  const label=btn.textContent;btn.textContent='Making…';
+  try{
+    const blob=await summaryImage(ms,ds,gname),name='534Go-'+gname.replace(/[^A-Za-z0-9]+/g,'-')+'-'+ds+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'534Go · '+gname});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Image saved to your downloads')}
+  }catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t make the image')}
+  finally{btn.textContent=label}
+}
+const dayURL=(view,ds)=>location.href.split('#')[0].split('?')[0]+'?day='+view+'&date='+ds;
+
+// ---------- group popup ----------
+function setGtab(t){gtab=t;document.querySelectorAll('[data-gtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.gtab===t)));['day','players','group'].forEach(k=>$('gtab-'+k).hidden=k!==t);if(t==='day')loadDay();if(t==='players')loadRoster()}
+function renderGroup(){
+  const on=!!group;$('grpNone').hidden=on;$('grpIn').hidden=!on;
+  $('grpNotConfigured').hidden=syncConfigured();$('grpCreate').disabled=$('grpJoinBtn').disabled=!syncConfigured();
+  if(on){$('grpName').textContent=group.name;$('grpCode').textContent=group.code;$('grpShareInvite').hidden=!navigator.share;$('grpCopyInvite').style.gridColumn=navigator.share?'':'1 / -1'}
+  renderRoster();
+}
+function openGroup(tab){
+  $('grpErr').textContent='';renderGroup();openModal('groupBox',group?null:$('grpNewName'));
+  if(group){dayDate=dayDate||localDate();setGtab(tab||'day')}
+}
+async function createGroup(){
+  const n=$('grpNewName').value.replace(/\s+/g,' ').trim();$('grpErr').textContent='';
+  if(!n){$('grpErr').textContent='Give the group a name first.';return}
+  const b=$('grpCreate');b.disabled=true;b.textContent='Creating…';
+  try{const g=await gcall('create_group',{p_name:n});useGroup({code:g.code,name:g.name,view:g.view_code});toast('Group '+g.name+' created');setGtab('players')}
+  catch(e){$('grpErr').textContent=errMsg(e)}
+  finally{b.textContent='Create group';renderGroup()}
+}
+async function joinGroup(raw){
+  const code=cleanCode(raw);$('grpErr').textContent='';
+  if(code.length!==6){$('grpErr').textContent='Group codes have 6 letters and numbers.';return}
+  const b=$('grpJoinBtn');b.disabled=true;
+  try{const g=await gcall('get_group',{p_code:code});
+    if(!g){$('grpErr').textContent='No group with code '+code+'.';return}
+    useGroup({code:g.code,name:g.name,view:g.view_code});toast('Joined '+g.name);setGtab('day');
+  }catch(e){$('grpErr').textContent=errMsg(e)}
+  finally{renderGroup()}
+}
+function useGroup(g){group=g;storeGroup();roster=[];try{roster=JSON.parse(localStorage.getItem('padel-roster-'+g.code)||'[]')}catch(e){};dayDate=localDate();renderGroup();loadRoster();refreshToday();runQueue()}
+function leaveGroup(){askConfirm('Leave '+group.name+'?','This phone stops saving matches to the group. The group, its players and results stay for everyone else, and you can rejoin with the code.','Leave',()=>{group=null;storeGroup();roster=[];todayCount=null;renderGroup();updateDayBar();toast('Left the group on this phone')})}
+
+// ---------- player list ----------
+async function loadRoster(){
+  if(!group)return;
+  try{const r=await gcall('list_players',{p_code:group.code});roster=Array.isArray(r)?r:[];storeRoster();renderRoster();renderPick()}catch(e){}
+}
+let editingPlayer=null;
+function renderRoster(){
+  const L=$('plList');if(!L)return;L.innerHTML='';
+  if(!roster.length){L.innerHTML='<li class="empty">No players yet. Add everyone who plays with the group.</li>';return}
+  roster.forEach(p=>{
+    const li=document.createElement('li');
+    if(editingPlayer===p.id){
+      const inp=document.createElement('input');inp.type='text';inp.maxLength=16;inp.value=p.name;inp.setAttribute('aria-label','New name for '+p.name);
+      const sv=document.createElement('button');sv.textContent='Save';sv.className='primary';
+      const cn=document.createElement('button');cn.textContent='Cancel';
+      const go=()=>renamePlayer(p.id,inp.value);
+      sv.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}if(e.key==='Escape'){e.stopPropagation();editingPlayer=null;renderRoster()}});
+      cn.addEventListener('click',()=>{editingPlayer=null;renderRoster()});
+      li.append(inp,sv,cn);setTimeout(()=>inp.focus(),20);
+    }else{
+      const n=document.createElement('span');n.className='pn';n.textContent=p.name;
+      const ed=document.createElement('button');ed.textContent='Rename';ed.addEventListener('click',()=>{editingPlayer=p.id;renderRoster()});
+      const rm=document.createElement('button');rm.textContent='Remove';rm.setAttribute('aria-label','Remove '+p.name);
+      rm.addEventListener('click',()=>askConfirm('Remove '+p.name+'?','They come off the player list. Past results keep their name.','Remove',()=>removePlayer(p.id)));
+      li.append(n,ed,rm);
+    }
+    L.appendChild(li);
+  });
+}
+async function addPlayer(raw,errEl){
+  const n=String(raw||'').replace(/\s+/g,' ').trim().slice(0,16);errEl.textContent='';
+  if(!n){errEl.textContent='Type a name first.';return null}
+  try{const p=await gcall('add_player',{p_code:group.code,p_name:n});
+    if(!roster.some(x=>x.id===p.id))roster.push({id:p.id,name:p.name});roster.sort((a,b)=>a.name.localeCompare(b.name));storeRoster();renderRoster();renderPick();
+    if(p.existing)toast(p.name+' is already on the list');return p;
+  }catch(e){errEl.textContent=errMsg(e);return null}
+}
+async function renamePlayer(id,raw){
+  const n=String(raw||'').replace(/\s+/g,' ').trim().slice(0,16);$('plErr').textContent='';
+  if(!n){$('plErr').textContent='Names can’t be empty.';return}
+  try{await gcall('rename_player',{p_code:group.code,p_id:id,p_name:n});editingPlayer=null;loadRoster()}catch(e){$('plErr').textContent=errMsg(e)}
+}
+async function removePlayer(id){try{await gcall('remove_player',{p_code:group.code,p_id:id});loadRoster()}catch(e){$('plErr').textContent=errMsg(e)}}
+
+// ---------- day tab ----------
+async function loadDay(){
+  if(!group)return;
+  const ds=dayDate||localDate();$('dayLabel').textContent=dateLabel(ds);$('dayNext').disabled=ds>=localDate();
+  try{const r=await gcall('list_matches',{p_code:group.code,p_date:ds});if(ds!==dayDate)return;dayMatches=byStart(Array.isArray(r)?r:[]);
+    $('daySummary').innerHTML=summaryHTML(dayMatches,ds);if(ds===localDate()){todayCount=dayMatches.length;updateDayBar()}}
+  catch(e){$('daySummary').innerHTML='<div class="dsEmpty">'+esc(errMsg(e))+'</div>'}
+}
+async function refreshToday(){
+  if(!group||!syncConfigured())return updateDayBar();
+  try{const r=await gcall('list_matches',{p_code:group.code,p_date:localDate()});todayCount=Array.isArray(r)?r.length:0}catch(e){}
+  updateDayBar();
+}
+function updateDayBar(){
+  const t=$('dayBarTxt');if(!t)return;
+  if(!group){t.textContent='Keep today’s results: set up a group';return}
+  t.innerHTML='<b>'+esc(group.name)+'</b> · '+(todayCount==null?'Today’s results':'Today: '+todayCount+' match'+(todayCount===1?'':'es'));
+}
+
+// ---------- pick players ----------
+let picks=[null,null,null,null],activeSlot=0;
+function openPick(){
+  if(!group)return;
+  picks=[0,1,2,3].map(k=>{const i=k>>1,j=k&1,id=teams[i].ids[j];return id&&roster.some(p=>p.id===id)?id:null});
+  activeSlot=Math.max(0,picks.indexOf(null));$('pickErr').textContent='';
+  renderPick();openModal('pickBox',$('pickGo'));loadRoster();
+}
+function renderPick(){
+  if(!$('pickChips'))return;
+  document.querySelectorAll('.slot').forEach(b=>{const k=+b.dataset.slot,p=roster.find(x=>x.id===picks[k]);
+    b.textContent=p?p.name:'Player '+((k&1)+1);b.classList.toggle('filled',!!p);b.classList.toggle('active',k===activeSlot)});
+  const C=$('pickChips');C.innerHTML='';
+  if(!roster.length){C.innerHTML='<span class="none">No players on the list yet. Add them below.</span>'}
+  roster.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;if(picks.includes(p.id))b.className='used';
+    b.addEventListener('click',()=>pickPlayer(p.id));C.appendChild(b)});
+  $('pickGo').disabled=!(picks[0]||picks[1])||!(picks[2]||picks[3]);
+}
+function pickPlayer(id){
+  const at=picks.indexOf(id);
+  if(at>=0){picks[at]=null;activeSlot=at}
+  else{picks[activeSlot]=id;const nx=[1,2,3,4].map(d=>(activeSlot+d)%4).find(k=>!picks[k]);activeSlot=nx==null?activeSlot:nx}
+  renderPick();
+}
+function applyPick(){
+  const nm=id=>{const p=roster.find(x=>x.id===id);return p?p.name.slice(0,PLAYER_MAX):''};
+  teams=[0,1].map(i=>{const ids=[picks[i*2],picks[i*2+1]].filter(Boolean);return {name:DEFAULT_TEAMS[i].name,players:[nm(ids[0]),nm(ids[1])],ids:[ids[0]||null,ids[1]||null]}});
+  saveTeams();closeModal('pickBox');render();toast(teams.map(t=>t.players.filter(Boolean).join(' & ')).join(' vs '));
+}
+document.querySelectorAll('.slot').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.slot;if(picks[k]&&activeSlot===k)picks[k]=null;activeSlot=k;renderPick()}));
+$('pickGo').addEventListener('click',applyPick);
+$('pickCancel').addEventListener('click',()=>closeModal('pickBox'));
+const pickAdd=async()=>{const p=await addPlayer($('pickAdd').value,$('pickErr'));if(p){$('pickAdd').value='';if(!picks.includes(p.id))pickPlayer(p.id)}};
+$('pickAddBtn').addEventListener('click',pickAdd);
+$('pickAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pickAdd()}});
+
+// ---------- wiring ----------
+$('dayBar').addEventListener('click',()=>openGroup('day'));
+$('grpClose').addEventListener('click',()=>closeModal('groupBox'));
+$('grpCreate').addEventListener('click',createGroup);
+$('grpNewName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createGroup()}});
+$('grpJoinBtn').addEventListener('click',()=>joinGroup($('grpJoinCode').value));
+$('grpJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinGroup($('grpJoinCode').value)}});
+$('grpJoinCode').addEventListener('input',()=>{$('grpJoinCode').value=cleanCode($('grpJoinCode').value).slice(0,6)});
+document.querySelectorAll('[data-gtab]').forEach(b=>b.addEventListener('click',()=>setGtab(b.dataset.gtab)));
+$('dayPrev').addEventListener('click',()=>{dayDate=shiftDate(dayDate,-1);loadDay()});
+$('dayNext').addEventListener('click',()=>{if(dayDate<localDate()){dayDate=shiftDate(dayDate,1);loadDay()}});
+$('dayCopy').addEventListener('click',()=>copyText(summaryText(dayMatches,dayDate,group.name,dayURL(group.view,dayDate)),$('dayCopy'),'Copy text'));
+$('dayImage').addEventListener('click',()=>shareImage(dayMatches,dayDate,group.name,$('dayImage')));
+$('dayLink').addEventListener('click',()=>{const u=dayURL(group.view,dayDate);if(navigator.share)navigator.share({title:'534Go · '+group.name,url:u}).catch(()=>{});else copyText(u,$('dayLink'),'Copy link')});
+$('addPlayerBtn').addEventListener('click',async()=>{if(await addPlayer($('newPlayer').value,$('plErr')))$('newPlayer').value='';$('newPlayer').focus()});
+$('newPlayer').addEventListener('keydown',async e=>{if(e.key==='Enter'){e.preventDefault();if(await addPlayer($('newPlayer').value,$('plErr')))$('newPlayer').value=''}});
+$('pickNow').addEventListener('click',()=>{closeModal('groupBox');openPick()});
+$('grpCopyInvite').addEventListener('click',()=>copyText(location.href.split('#')[0].split('?')[0]+'?group='+group.code,$('grpCopyInvite'),'Copy invite link'));
+$('grpShareInvite').addEventListener('click',()=>navigator.share({title:'Join '+group.name+' on 534Go',text:'Join our padel group '+group.name+' on 534Go with code '+group.code,url:location.href.split('#')[0].split('?')[0]+'?group='+group.code}).catch(()=>{}));
+$('grpLeave').addEventListener('click',leaveGroup);
+$('teamPick').addEventListener('click',()=>{closeModal('teamBox');openPick()});
+// the team editor offers the group list when there is one
+const _openTeam=openTeam;openTeam=function(i){_openTeam(i);$('teamPick').hidden=!group};
+['groupBox','pickBox'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeModal(id)}));
+
+// ---------- read-only summary page (?day=VIEWCODE&date=YYYY-MM-DD) ----------
+let pg=null,pgTimer=null;
+async function loadPage(){
+  try{const r=await gcall('public_day',{p_view:pg.view,p_date:pg.date});
+    if(!r){$('pgSummary').innerHTML='<div class="dsEmpty">This summary link isn’t valid any more.</div>';return}
+    pg.name=r.name;pg.ms=byStart(r.matches||[]);document.title=r.name+' · '+dateLabel(pg.date)+' · 534Go';
+    $('pgLabel').textContent=r.name+' · '+dateLabel(pg.date);$('pgSummary').innerHTML=summaryHTML(pg.ms,pg.date);
+  }catch(e){$('pgSummary').innerHTML='<div class="dsEmpty">'+esc(errMsg(e))+'</div>'}
+  clearTimeout(pgTimer);if(pg.date===localDate())pgTimer=setTimeout(loadPage,20000);
+}
+function openDayPage(view,ds){
+  pg={view,date:ds||localDate(),ms:[],name:''};
+  $('dayPage').hidden=false;$('dpgLogo').src=document.querySelector('h1.brand img').src;$('pgNext').disabled=pg.date>=localDate();
+  $('pgSummary').innerHTML='<div class="dsEmpty">Loading…</div>';loadPage();
+}
+$('pgPrev').addEventListener('click',()=>{pg.date=shiftDate(pg.date,-1);$('pgNext').disabled=false;loadPage()});
+$('pgNext').addEventListener('click',()=>{if(pg.date<localDate()){pg.date=shiftDate(pg.date,1);$('pgNext').disabled=pg.date>=localDate();loadPage()}});
+$('pgCopy').addEventListener('click',()=>copyText(summaryText(pg.ms,pg.date,pg.name||'534Go',location.href),$('pgCopy'),'Copy text'));
+$('pgImage').addEventListener('click',()=>shareImage(pg.ms,pg.date,pg.name||'534Go',$('pgImage')));
+
+// keep saving/removing in step with every change
+render=(function(prev){return function(){prev();trackFinish();updateDayBar()}})(render);
+
 // ---------- Opening the page ----------
 const OLD_AFTER=3*3600e3;   // an unfinished match untouched for 3 h counts as "old"
 function ago(ms){
@@ -1660,6 +2142,19 @@ $('oldContinue').addEventListener('click',continueOld);
 $('oldNew').addEventListener('click',()=>{closeModal('oldBox');newMatch();toast('New match · '+chips().join(' · '))});
 
 (function onOpen(){
+  const qs=new URLSearchParams(location.search);
+  const dayParam=cleanCode(qs.get('day')||''),groupParam=cleanCode(qs.get('group')||'');
+  if(dayParam){openDayPage(dayParam,/^\d{4}-\d{2}-\d{2}$/.test(qs.get('date')||'')?qs.get('date'):null);return}
+  if(groupParam){
+    try{window.history.replaceState(null,'',location.pathname)}catch(e){}
+    try{localStorage.setItem('padel-seen','1')}catch(e){}
+    render();
+    if(group&&group.code===groupParam){openGroup('day');return}
+    const go=()=>{openGroup();$('grpJoinCode').value=groupParam;joinGroup(groupParam)};
+    if(group)askConfirm('Switch to the new group?','This phone is in '+group.name+'. Joining the new group moves this phone to it.','Switch',go);else go();
+    return;
+  }
+  setTimeout(()=>{refreshToday();runQueue()},400);
   const joinParam=cleanCode(new URLSearchParams(location.search).get('join')||'');
   let stored=null;try{stored=JSON.parse(localStorage.getItem('padel-session')||'null')}catch(e){}
   if(joinParam||stored){

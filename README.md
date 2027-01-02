@@ -12,6 +12,7 @@ A single-page padel scorekeeper that works offline in any modern browser. No ins
 - **Serve tracking:** shows who is serving, following padel's rotation through games, tie-breaks and sets; the serving team or player can be corrected at the start of any game
 - **Team and player names**, set-by-set scores, copyable results and a match summary
 - **Play together:** share a match with a 5-character code or link, and everyone can keep score live from their own phone
+- **Groups and day summary:** a shared player list for the people you play with, player picking at the start of a match, and every finished match from any court collected into a day summary (results, player and team totals, time on court) you can share as text, an image or a link
 - **Display mode:** a full-screen, view-only scoreboard for a phone or tablet courtside, with three views (scores, scores with players, full scoreboard). It keeps the screen awake.
 - **Undo** for any point, **End match** for when court time runs out, and resume after a reload
 - **Layouts:** Standard, realistic Court, or Flat court with seven-segment scores
@@ -49,6 +50,20 @@ Sharing needs a free [Supabase](https://supabase.com) project, which stores the 
 
 The publishable key is designed to be public. Players can only read a match (they need its code) and change it through the two functions in `setup.sql`; they can't edit or delete the table directly.
 
+## Groups and the day summary
+
+Tap the **Keep today's results** bar under the score and create a group (for example *Friday Padel*). Invite everyone once with the group code or the invite link; each phone stays in the group until it leaves.
+
+- **Players tab:** anyone in the group can add, rename or remove players. Renaming or removing someone never changes past results, because each saved match keeps the names as they were when it was played.
+- **Picking players:** in a group, **New match** opens a picker: tap a slot, then a player. You can also pick from the team editor, or add someone new on the spot.
+- **Saving:** every finished match is saved to the group automatically, including matches ended early, from any phone on any court. A shared match counts once, however many phones were following it. Undoing the last point of a finished match takes it back off the day. Without signal, the result waits on the phone and is sent when it reconnects.
+- **Day tab:** matches are grouped by date. You see every result, each player's and team's played, won–lost, sets and games, and the total time on court. Use the arrows to look at earlier days.
+- **Sharing:** **Copy text** for a chat message, **Share image** for a 534Go results card, and **Copy link** for a read-only summary page that updates by itself as matches finish. The summary link uses a separate view code, so people who get it can see results but can't join the group or change players.
+
+### Setup for groups (one time)
+
+In Supabase, open **SQL Editor**, paste everything from [`supabase/groups.sql`](supabase/groups.sql) and click **Run**. Run it after `setup.sql`; it's safe to run again. Nothing else changes: it uses the same URL and key in `sync-config.js`. If the dev site has its own Supabase project, run it there too.
+
 ## Deploy
 
 The repository is ready for Netlify: `netlify.toml` publishes the repository root with no build command. Every push to the main branch redeploys the site.
@@ -73,5 +88,6 @@ By default the dev site uses the same Supabase project for Play together. To giv
 | `assets/` | Logo and ball artwork |
 | `sync-config.js` | Your Supabase details for Play together |
 | `supabase/setup.sql` | One-time database setup for Play together |
+| `supabase/groups.sql` | One-time database setup for groups and the day summary |
 | `.github/workflows/keep-supabase-awake.yml` | Keeps the free Supabase project from pausing |
 | `netlify.toml` | Netlify settings |
